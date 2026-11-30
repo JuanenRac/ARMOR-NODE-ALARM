@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The shared firmware base follows the contract:** the wire check of the messages knows `cells_balancing` of a solar battery module (the file `core/armor_wire.hpp` and `firmware_base.lock` are written by `sync_firmware_base.py` of ARMOR-COMMON).
+
 ## [0.6.2] - Pause refused while guarding by default
 
 - **A pause or a standby is now refused while the panel guards, by default:** `server.refuse_pause_armed` is on. While armed, counting down or ringing the node answers `busy_guarding` to both; a restart is still taken. Tested on a computer; not tried on a board.
