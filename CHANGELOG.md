@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The help of the Overview page says what that page shows:** it spoke of meters, readings and ports, which this node does not have; it now names the state of the alarm, in eight languages.
 - **The web server task uses less of its stack:** the copies of the settings its requests make (more than a kilobyte each) are on the heap now, and a host check refuses a new one on the stack. Not tried on a board.
 
 - **Each backup Wi-Fi network and backup broker can be switched off** without losing it: its name, address and password stay saved (and in the copy of the settings), and the node does not try it or check it. What was already saved stays on. Tested on a computer; not tried on a board.
