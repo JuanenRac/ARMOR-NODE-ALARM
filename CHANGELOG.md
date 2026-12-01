@@ -4,23 +4,19 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.6.3] - Safer web server, selectable address and switchable backup networks
+
 - **Shared firmware base brought level with the solar node:** `github_update::writing()` and the check of the status LED (only where a node has one) are in the base, so the copy of this node matches it again. Tested on a computer; no board.
 - **A refused request no longer leaves its body to the server's own clean-up,** which read it without any limit (a byte every few seconds kept the only thread of the server whatever the first limits said): what is left of a body is read away with 20 s at most and the connection is closed if it is not done. The login takes a kilobyte of body and the firmware upload has a total limit of 60 s plus 1 s per 2 KB. Tested on a computer; not tried on a board.
 - **A request body sent drop by drop no longer keeps the panel mute:** besides the fifteen seconds without a byte, the whole body now has 20 s plus 1 s per KB. Not tried on a board.
 - **Larger stacks for the tasks of the web server** (18 KB for HTTPS, 16 KB for HTTP, the sizes of the solar node, where the smaller ones overflowed on a board): a login or a save of the settings had the same sizes here. It takes up to 14 KB more of internal memory; not tried on a board.
 - **The help of the Overview page says what that page shows:** it spoke of meters, readings and ports, which this node does not have; it now names the state of the alarm, in eight languages.
 - **The web server task uses less of its stack:** the copies of the settings its requests make (more than a kilobyte each) are on the heap now, and a host check refuses a new one on the stack. Not tried on a board.
-
 - **Each backup Wi-Fi network and backup broker can be switched off** without losing it: its name, address and password stay saved (and in the copy of the settings), and the node does not try it or check it. What was already saved stays on. Tested on a computer; not tried on a board.
-
 - **Panel: the address of the node can be chosen on every board.** DHCP or a fixed address, mask, gateway and DNS on the *Network* page (it was hidden or incomplete away from the cable: a Wi-Fi board could not be given a fixed address) and, new, on the first screen (set-up). The panel says that it applies after a restart and how to get back to a node with a wrong address.
-
 - **An update from GitHub no longer erases the whole slot before the first byte:** each part is erased just before it is written, the other tasks get a turn between pieces, and an install that lasts more than 15 minutes is given up. Not tried on a board.
-
 - **The sign-in and set-up screens keep what is typed when the language changes:** user name, password, the ticks, the set-up code and the Wi-Fi of the first set-up were emptied by choosing another language. What was typed stays only in memory and is forgotten once the node has taken it. A shared test draws both screens in the eight languages. Not tried on a board.
-
 - **The Network page holds only the network** (connection, address, name, web access). The clock, Bluetooth, the periodic restart, the security of the node and the backup of the settings are on a new Configuration page, with its help topic, in the eight languages. Not tried on a board.
-
 - **The shared firmware base follows the contract:** the wire check of the messages knows `cells_balancing` of a solar battery module (the file `core/armor_wire.hpp` and `firmware_base.lock` are written by `sync_firmware_base.py` of ARMOR-COMMON).
 
 ## [0.6.2] - Pause refused while guarding by default
