@@ -112,7 +112,7 @@ function field(labelKey, path, options = {}) {
     input = el("input", { type: "text", value: current === undefined ? "" : current, disabled, maxLength: options.max, placeholder: options.placeholder || "", oninput: e => setValue(path, e.target.value) });
   }
   if (problem) input.classList.add("bad");
-  return el("label", { class: "field", tip: labelKey }, el("span", {}, t(labelKey)), input, problem ? el("span", { class: "err" }, problemText(problem)) : null, options.hint ? el("span", { class: "hint" }, options.hint) : null);
+  return el("label", { class: "field", tip: labelKey }, el("span", {}, t(labelKey)), options.type === "password" ? eyeRow(input) : input, problem ? el("span", { class: "err" }, problemText(problem)) : null, options.hint ? el("span", { class: "hint" }, options.hint) : null);
 }
 
 // ---- the save bar --------------------------------------------------------------------------------------------------------------------
@@ -688,7 +688,7 @@ function alarmPage() {
       card(t("alArmTitle"), el("label", { class: "check" }, force, t("alForce")),
         el("div", { class: "actions" }, el("button", { class: "b primary", disabled: !isAdmin() || a.phase !== "disarmed", onclick: () => arm("away") }, t("alArmAway")),
           el("button", { class: "b primary", disabled: !isAdmin() || a.phase !== "disarmed", onclick: () => arm("stay") }, t("alArmStay")))),
-      card(t("alDisarmTitle"), el("label", { class: "field" }, el("span", {}, t("alPin")), pin),
+      card(t("alDisarmTitle"), el("label", { class: "field" }, el("span", {}, t("alPin")), eyeRow(pin)),
         el("div", { class: "actions" }, el("button", { class: "b danger", disabled: !isAdmin() || a.phase === "disarmed", onclick: () => alarmAction("alarm/disarm", { pin: pin.value }) }, t("alDisarm")),
           a.siren ? el("button", { class: "b", id: "al-silence", disabled: !isAdmin(), onclick: () => alarmAction("alarm/silence", { pin: pin.value }) }, t("alSilence")) : null)),
       card(t("alZonesTitle"), a.zones.length ? a.zones.map(z => el("div", { class: "actions" }, zonePill(z.state, z.bypassed), el("strong", {}, z.name || z.id), el("span", { class: "muted" }, t("zk_" + z.kind)))) : el("p", { class: "muted" }, t("alNoZones"))),
@@ -753,7 +753,7 @@ function panelPage() {
         el("div", { class: "row" }, field("panelLockAfter", "panel.lockout_after", { type: "number", min: 1, max: 20 }), field("panelLockFor", "panel.lockout_s", { type: "number", min: 1, max: 3600 })),
         field("panelPersistWrong", "panel.persist_wrong_pins", { type: "checkbox" })),
       el("section", { class: "card" }, el("h2", {}, t("panelPinTitle")),
-        el("label", { class: "field" }, el("span", {}, t("panelPin")), pin, S.problems["panel.pin"] ? el("span", { class: "err" }, problemText(S.problems["panel.pin"])) : null, el("span", { class: "hint" }, t("panelPinHint"))),
+        el("label", { class: "field" }, el("span", {}, t("panelPin")), eyeRow(pin), S.problems["panel.pin"] ? el("span", { class: "err" }, problemText(S.problems["panel.pin"])) : null, el("span", { class: "hint" }, t("panelPinHint"))),
         field("panelSirenRelay", "panel.siren_relay", { type: "select", options: [["", t("panelSirenNone")]].concat(relays.map(r => [r.name, r.label || r.name])) })),
       el("section", { class: "card" }, el("h2", {}, t("sirenLoopTitle")),
         field("sirenLoopOn", "siren_loop.enabled", { type: "checkbox", rerender: true }),
@@ -783,7 +783,7 @@ function feedKeyField() {
   const key = el("input", { type: "password", autocomplete: "new-password", maxLength: 64, spellcheck: false, placeholder: S.cfg.server.zone_feed_key_set ? "••••••••" : "", disabled: !isAdmin(), oninput: e => setValue("server.zone_feed_key", e.target.value.trim().toLowerCase()) });
   if (S.problems["server.zone_feed_key"]) key.classList.add("bad");
   return el("div", {},
-    el("label", { class: "field" }, el("span", {}, t("panelFeedKey")), key, S.problems["server.zone_feed_key"] ? el("span", { class: "err" }, problemText(S.problems["server.zone_feed_key"])) : null, el("span", { class: "hint" }, t("panelFeedKeyHint"))),
+    el("label", { class: "field" }, el("span", {}, t("panelFeedKey")), eyeRow(key), S.problems["server.zone_feed_key"] ? el("span", { class: "err" }, problemText(S.problems["server.zone_feed_key"])) : null, el("span", { class: "hint" }, t("panelFeedKeyHint"))),
     S.cfg.server.zone_feed_key_set ? el("p", { class: "muted" }, t("panelFeedKeySet")) : null,
     S.cfg.server.zone_feed_key_set ? field("panelFeedKeyClear", "server.zone_feed_key_clear", { type: "checkbox" }) : null);
 }
@@ -807,20 +807,20 @@ function usersPage() {
     return el("tr", {}, el("td", {}, u.name, u.name === S.session.user ? el("span", { class: "hint" }, " (" + t("you") + ")") : null),
       el("td", {}, el("select", { onchange: e => usersAction(api("PUT", "users/" + u.name, { role: e.target.value })) },
         [["admin", t("roleAdmin")], ["viewer", t("roleViewer")]].map(([v, text]) => el("option", { value: v, selected: u.role === v }, text)))),
-      el("td", {}, pw), el("td", { class: "actions" }, el("button", { class: "b", onclick: () => usersAction(api("PUT", "users/" + u.name, { password: pw.value })) }, t("setPassword")),
+      el("td", {}, eyeRow(pw)), el("td", { class: "actions" }, el("button", { class: "b", onclick: () => usersAction(api("PUT", "users/" + u.name, { password: pw.value })) }, t("setPassword")),
         el("button", { class: "b danger", onclick: () => confirm(t("confirmAsk")) && usersAction(api("DELETE", "users/" + u.name)) }, t("delete"))));
   });
   return el("div", { class: "grid wide" },
     isAdmin() ? card(t("usersTitle"), el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, t("user")), el("th", {}, t("role")), el("th", {}, t("newPassword")), el("th", {}))), el("tbody", {}, rows))),
       el("h3", {}, t("addUser")),
       el("div", { class: "row" }, el("label", { class: "field" }, el("span", {}, t("user")), el("input", { oninput: e => { form.name = e.target.value; } })),
-        el("label", { class: "field" }, el("span", {}, t("newPassword")), el("input", { type: "password", autocomplete: "new-password", oninput: e => { form.password = e.target.value; } })),
+        el("label", { class: "field" }, el("span", {}, t("newPassword")), eyeRow(el("input", { type: "password", autocomplete: "new-password", oninput: e => { form.password = e.target.value; } }))),
         el("label", { class: "field" }, el("span", {}, t("role")), el("select", { onchange: e => { form.role = e.target.value; } }, [["viewer", t("roleViewer")], ["admin", t("roleAdmin")]].map(([v, text]) => el("option", { value: v }, text))))),
       el("div", { class: "actions" }, el("button", { class: "b primary", onclick: () => usersAction(api("POST", "users", form)) }, t("add"))),
       usersMessage.text ? el("p", { class: usersMessage.kind === "ok" ? "hint" : "err" }, usersMessage.text) : null) : null,
     card(t("myAccount"),
-      el("label", { class: "field" }, el("span", {}, t("currentPassword")), el("input", { type: "password", autocomplete: "current-password", oninput: e => { mine.current = e.target.value; } })),
-      el("label", { class: "field" }, el("span", {}, t("newPassword")), el("input", { type: "password", autocomplete: "new-password", oninput: e => { mine.password = e.target.value; } })),
+      el("label", { class: "field" }, el("span", {}, t("currentPassword")), eyeRow(el("input", { type: "password", autocomplete: "current-password", oninput: e => { mine.current = e.target.value; } }))),
+      el("label", { class: "field" }, el("span", {}, t("newPassword")), eyeRow(el("input", { type: "password", autocomplete: "new-password", oninput: e => { mine.password = e.target.value; } }))),
       el("div", { class: "actions" }, el("button", { class: "b primary", onclick: async () => {
         const r = await api("PUT", "account", mine);
         if (r.ok) { alert(t("passwordChanged")); S.session.authenticated = false; start(); } else { usersMessage.text = errorText(r.data.error); usersMessage.kind = "bad"; render(); }
@@ -1129,13 +1129,28 @@ function render(full = true) {
 
 // ---- login and set-up screens -----------------------------------------------------------------------------------------------------------
 
+
+// An eye beside a password input: it shows what was typed and hides it again, and its label always says what the next press does. Every password, token and key
+// field of the panel goes through it (tools/check_password_eye.py fails the build when one does not).
+function eyeRow(input) {
+  const toggle = el("button", { type: "button", class: "eye-toggle", "aria-label": t("showPassword"), title: t("showPassword"), "aria-pressed": "false" }, "👁");
+  toggle.addEventListener("click", () => {
+    const hidden = input.type === "password";
+    const label = t(hidden ? "hidePassword" : "showPassword");
+    input.type = hidden ? "text" : "password";
+    toggle.textContent = hidden ? "🙈" : "👁";
+    toggle.setAttribute("aria-label", label);
+    toggle.setAttribute("aria-pressed", hidden ? "true" : "false");
+    toggle.title = label;
+  });
+  return el("div", { class: "password-row" }, input, toggle);
+}
+
 // A password field with an eye to show what was typed - the login and set-up screens are the one place a mistyped password locks
 // someone out with no other field to cross-check it against.
 function passwordField(labelKey, inputAttrs) {
   const input = el("input", Object.assign({ type: "password" }, inputAttrs));
-  const toggle = el("button", { type: "button", class: "eye-toggle", "aria-label": t("showPassword"),
-    onclick: () => { input.type = input.type === "password" ? "text" : "password"; toggle.textContent = input.type === "password" ? "👁" : "🙈"; } }, "👁");
-  return el("label", { class: "field" }, el("span", {}, t(labelKey)), el("div", { class: "password-row" }, input, toggle));
+  return el("label", { class: "field" }, el("span", {}, t(labelKey)), eyeRow(input));
 }
 
 function langPicker() {
