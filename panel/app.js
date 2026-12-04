@@ -374,7 +374,6 @@ function setupPage() {
       field("otaCheckBoard", "security.ota_check_board", { type: "checkbox" }),
       field("otaRequireMark", "security.ota_require_board_mark", { type: "checkbox" }), note(t("otaBoardNote"), "info"),
       field("otaRequireSig", "security.ota_require_sig", { type: "checkbox" }), note(t("otaSigNote"), "info"),
-      field("otaInvalidate", "security.ota_invalidate_rejected", { type: "checkbox" }),
       field("controlRequireSig", "security.control_require_sig", { type: "checkbox" }), field("refusePauseArmed", "server.refuse_pause_armed", { type: "checkbox" }), field("commandKey", "server.command_key", { type: "password" })),
     isAdmin() ? card(t("configBackupTitle"),
       el("div", { class: "row" },
