@@ -406,7 +406,7 @@ inline Problems validate(const Settings& s) {
 // ---- writing -------------------------------------------------------------------------------------------------------------------
 
 // `secrets`: true writes the passwords and the PIN (for flash storage); false replaces them with "password_set" and "pin_set" flags (for the panel).
-inline std::string to_json(const Settings& s, bool secrets) {
+inline std::string to_json(const Settings& s, bool secrets, bool order_key = true) {
   json::Writer w;
   w.begin_object();
   node_write_head(w, s, secrets);
@@ -436,7 +436,9 @@ inline std::string to_json(const Settings& s, bool secrets) {
       .field("hold_s", static_cast<long long>(s.radio_watch.limits.hold_s)).end_object();
   w.key("server").begin_object().field("commands", s.server.commands).field("control_require_sig", s.server.control_require_sig).field("refuse_pause_armed", s.server.refuse_pause_armed).field("persist_replay_floor", s.server.persist_replay_floor).field("config_hash", to_text(s.server.config_hash)).field("zone_feed", to_text(s.server.zone_feed)).field("zone_signature", to_text(s.server.zone_signature)).field("policy_signature", to_text(s.server.policy_signature)).field("disarm_pin", to_text(s.server.disarm_pin));
   if (secrets) w.field("zone_feed_key", s.server.zone_feed_key); else w.field("zone_feed_key_set", !s.server.zone_feed_key.empty());
-  if (secrets) w.field("command_key", s.server.command_key); else w.field("command_key_set", !s.server.command_key.empty());
+  // The key that signs the orders is left out of a copy of the settings unless it was asked for with it: a document without the field leaves a node's own as it is.
+  if (!secrets) w.field("command_key_set", !s.server.command_key.empty());
+  else if (order_key) w.field("command_key", s.server.command_key);
   w.end_object();
   w.key("zigbee_local").begin_object().field("after_s", s.zigbee_local.after_s).field("bridge_state_topic", s.zigbee_local.bridge_state_topic).key("sirens").begin_array();
   for (const std::string& siren : s.zigbee_local.sirens) if (!siren.empty()) w.string(siren);
