@@ -26,6 +26,7 @@ extern "C" {
 #include "clock_sync.hpp"
 #include "gateway_rescue.hpp"
 #include "github_update.hpp"
+#include "store_client.hpp"
 #include "core/board_s3.hpp"
 #include "core/json.hpp"
 #include "core/zigbee_bridge.hpp"
@@ -152,6 +153,7 @@ std::string status_json() {
   write_hardware(w);
   write_clock(w, s);
   write_flash(w);
+  w.key("firmware_store").raw(store_client::notice_json());   // what the last question to the server's store of firmware packages found ("version X available"); RAM only, no token
   write_network(w);
   w.key("mqtt").begin_object().field("enabled", m.enabled).field("connected", m.connected).field("clock_set", m.clock_set).field("published", static_cast<long long>(m.published))
       .field("dropped", static_cast<long long>(m.dropped)).end_object();
