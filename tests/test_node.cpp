@@ -1,5 +1,5 @@
 // ARMOR-NODE-ALARM - host tests of the node: its settings (what the page edits and the flash keeps), its messages and the runner that ties the wired zones to the panel.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 // No ADC, relay or broker was used: the readings and the clock are numbers the test moves.
 #include <cmath>
 #include <cstdio>

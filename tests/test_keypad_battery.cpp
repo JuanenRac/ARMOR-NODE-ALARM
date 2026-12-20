@@ -1,5 +1,5 @@
 // ARMOR-NODE-ALARM - host tests of the keypad (core/keypad.hpp: Wiegand, RS485 and the PIN being typed) and of the backup battery (core/backup_battery.hpp), with simulated frames and readings.
-// No keypad and no battery were connected. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// No keypad and no battery were connected. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cstdint>
 #include <cstdio>
 #include <string>

@@ -1,6 +1,6 @@
 // ARMOR-NODE-ALARM - the walk test: for a few minutes the installer walks through the house and every sensor that sees the person is written down, with no alarm and no siren.
 // Off unless the node is told it is allowed (the setting is off by default), and it ends by itself: a walk test that someone forgets must not leave the house undefended.
-// Pure logic with the clock handed in, so it is tested on a computer. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Pure logic with the clock handed in, so it is tested on a computer. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstddef>
 #include <cstdint>

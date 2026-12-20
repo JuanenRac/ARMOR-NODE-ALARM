@@ -1,5 +1,5 @@
 // ARMOR-NODE-ALARM - host tests of the walk test (core/walk_test.hpp) and of the suspicion of a jammed radio (core/radio_watch.hpp), with a simulated coordinator that goes quiet.
-// No hardware was used. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// No hardware was used. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cstdio>
 #include <string>
 #include <vector>

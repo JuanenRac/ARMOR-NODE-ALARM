@@ -1,6 +1,6 @@
 // ARMOR-NODE-ALARM - a keypad at the door, without the hardware: a Wiegand reader (26 bits for a card, 8 bits for a key) or a keypad on an RS485 line sends keys, and the digits typed
 // make a PIN. Everything is decoded and tried on a computer with simulated frames; no keypad was connected. Nothing here arms or disarms: the PIN goes to the panel, which has the
-// lockout and the rest of the rules. Off unless a keypad is set up. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// lockout and the rest of the rules. Off unless a keypad is set up. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstddef>
 #include <cstdint>

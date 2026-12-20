@@ -1,5 +1,5 @@
 // ARMOR-NODE-ALARM - the parsers this node has written by hand for the messages it receives, offered to tests/test_wire.cpp so that they are run against the oracle of ARMOR-COMMON.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include "../core/alarm_message.hpp"
 #include "../core/alarm_policy.hpp"

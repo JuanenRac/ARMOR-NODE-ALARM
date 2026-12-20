@@ -1,6 +1,6 @@
 // ARMOR-NODE-ALARM - suspicion of a jammed radio: when most of the Zigbee sensors go quiet at the same time, a flat battery is not the likely cause, an inhibited radio is.
 // Off unless it is turned on (the setting is off by default). The verdict needs the silence to last for a while (`hold_s`) so a short gap does not raise it, and it says nothing when
-// there are too few sensors for "most of them" to mean anything. Pure logic with the clock handed in. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// there are too few sensors for "most of them" to mean anything. Pure logic with the clock handed in. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstddef>
 #include <cstdint>

@@ -1,6 +1,6 @@
 // ARMOR-NODE-ALARM - host tests with a fixed seed: the readers of the messages an alarm node receives (the commands of the server, the feed of a Zigbee zone, the events kept in flash and the
 // frames of the Zigbee coordinator) must never crash, must refuse anything that is not exactly the contract and must give back what was written.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cstdint>
 #include <cstdio>
 #include <optional>

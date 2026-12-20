@@ -1,6 +1,6 @@
 // ARMOR-NODE-ALARM - the backup battery of the panel, read by an analog pin through a resistor divider: the state of charge from the voltage, with a margin so it does not flicker.
 // Tried on a computer with simulated readings; no battery was connected. It reports and never decides anything about the siren or the arming. Off unless a pin is set.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <cstdint>
 

@@ -1,6 +1,6 @@
 // ARMOR-NODE-ALARM - host tests of how the node is wired from its settings (core/alarm_wiring.hpp): how each zone is read, when the converter and the Zigbee radio are the node's, which topics it
 // listens to and which relay is the siren; and that these decisions agree with what the settings check (core/alarm_config.hpp) lets through. No hardware was used.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cstdio>
 #include <string>
 #include <vector>

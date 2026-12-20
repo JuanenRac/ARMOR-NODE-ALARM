@@ -1,5 +1,5 @@
 // ARMOR-NODE-ALARM - what a zone is, and how a wired loop read by the ADC becomes a state.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // A zone is one thing that can raise the alarm: a wired loop (a contact with an end-of-line resistor, read as a voltage), or a Zigbee sensor the panel hears about (a door or
 // window contact, a motion sensor, a smoke detector, a panic button). The kind of a zone says WHEN it matters:

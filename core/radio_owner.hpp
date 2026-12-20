@@ -1,5 +1,5 @@
 // ARMOR-NODE-ALARM - who holds the Zigbee radio: the server's client, or the node itself once that client has been away long enough. No hardware.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The radio's serial line is lent to one TCP client (the server's Zigbee2MQTT). While a client is connected it is the owner and the node only carries bytes. When no client has been
 // connected for `after_ms` the node becomes the owner and speaks Zigbee itself; the moment a client connects again the node lets go. After 0 the node never takes it.
