@@ -1,3 +1,5 @@
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
 // ARMOR-NODE-ALARM - host tests of the signature of the commands of the server: the vectors of ARMOR-COMMON (conformance/signatures/command.json, written here as they are), the
 // refusals one by one, the memory of nonces, the freshness against a valid clock, and the runner that drops a command that does not verify. No hardware was used.
 #include <cstdio>

@@ -1,5 +1,5 @@
 // ARMOR-NODE-ALARM - whether the server's Zigbee2MQTT is alive, from the state it publishes (zigbee2mqtt/bridge/state). Pure: tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // With a Zigbee coordinator on the network the node used to take it that the server had the radio whenever the node was connected to the broker. That is wrong in both directions: a broker that is up
 // while Zigbee2MQTT is down left nobody with the radio. Zigbee2MQTT publishes a retained "online" / "offline" (the "offline" is its last will, so it also comes when it dies), and with this watch

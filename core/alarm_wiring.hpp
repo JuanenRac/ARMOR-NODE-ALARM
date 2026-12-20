@@ -1,7 +1,7 @@
 // ARMOR-NODE-ALARM - how the node is wired together from its settings, decided in one place and tested on a computer: how each zone is read (an analog loop, a digital contact, a Zigbee
 // sensor, not at all), whether the converter is needed, whether the node may take the Zigbee radio itself, which topics of the broker it listens to, and which relay is the siren (that relay
 // then belongs to the alarm alone). The task in main/alarm_manager.cpp asks this file and does what it says; nothing here touches the hardware.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #pragma once
 #include <array>
 #include <string>

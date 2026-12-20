@@ -1,7 +1,7 @@
 // ARMOR-NODE-ALARM - the node's side of the failover, run against a coordinator that lives in another process (tools/znp_coordinator_sim.py, ZNP over TCP).
 // The node starts with the server away; after a short wait it takes the radio over (RadioOwner), brings the coordinator up, learns the sensor and the siren, arms, and when the sensor
 // opens the panel alarms and tells the siren to sound; then the server "comes back" and the node lets go. What happened is printed as one word per line for the check to read.
-// Usage: znp_failover_node <host> <port> <sensor ieee> <siren ieee>. POSIX sockets: built where there are any. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Usage: znp_failover_node <host> <port> <sensor ieee> <siren ieee>. POSIX sockets: built where there are any. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <arpa/inet.h>
 #include <fcntl.h>
 #include <netinet/in.h>

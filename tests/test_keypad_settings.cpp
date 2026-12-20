@@ -1,5 +1,5 @@
 // ARMOR-NODE-ALARM - host tests of the settings of the keypad and of the backup battery (off by default, read, checked and written back) and of their connection to the alarm loop,
-// with simulated keys and readings. No keypad and no battery were connected. Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// with simulated keys and readings. No keypad and no battery were connected. Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cstdio>
 #include <string>
 

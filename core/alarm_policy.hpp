@@ -1,6 +1,6 @@
 // ARMOR-NODE-ALARM - the security options the server keeps for the panel, and what the node does with them: the hash that ties the saved armed state to the zones and the PIN it was saved with, and the
 // checks of the server's zone messages (the signature and the sequence number). Pure: no hardware, all tested on a computer.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // The server tells the panel its options on armor/alarm/<node>/policy ({"config_hash":..,"zone_feed":..,"zone_feed_signature":..} and, when the administrator did not leave it at "if_set",
 // "disarm_pin": "never" | "always", ARMOR-COMMON's alarm_policy). Every option can also be fixed on the node (server.config_hash, server.zone_feed, server.zone_signature: "policy", "on" or "off";

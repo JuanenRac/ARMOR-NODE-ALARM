@@ -3,7 +3,7 @@
 #   1. the stand-in alone: the frames encode as the firmware's tests say, the start-up conversation is answered, a sensor's report and a siren's warning are read right;
 #   2. with the program built from tests/znp_failover_node.cpp as the first argument: the node takes the radio over, brings the coordinator up, learns the sensor and the siren, arms, alarms
 #      when the sensor opens, tells the siren to sound, and lets the radio go when the server is back. Without the argument that part is skipped (it needs a compiler and sockets).
-# Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 from __future__ import annotations
 
 import subprocess

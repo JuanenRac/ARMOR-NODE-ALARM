@@ -9,7 +9,7 @@
 # It answers SYS_PING, AF_REGISTER, ZDO_STARTUP_FROM_APP and ZDO_NWK_ADDR_REQ, announces the network as up, plays the Zone Status Change Notifications of the sensors it is told
 # about (times in seconds after the network came up), and records what it is asked to send, in particular the warning a siren is told to sound. Every client that connects finds
 # it as after a reset. The frame layouts are the ones the firmware uses; nothing here has been compared with a real coordinator.
-# Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 from __future__ import annotations
 
 import argparse

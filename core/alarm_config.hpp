@@ -1,5 +1,5 @@
 // ARMOR-NODE-ALARM - the settings of an alarm node: what the panel's web page edits, what is stored in flash and what the firmware obeys.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // What every node has (identity, the way in, the broker, the clock...) is core/node_settings.hpp's, and the base board's Zigbee radio, relays and whether the broker may move them are
 // core/io_config.hpp's: the same files the electrical node uses. This file adds what makes it an ALARM: up to eight wired zones (a loop with an end-of-line resistor on an analog pin), the

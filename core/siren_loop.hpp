@@ -1,5 +1,5 @@
 // ARMOR-NODE-ALARM - the supervision of the siren's wiring: a return line read by the converter says whether the siren is still there, and the panel reports "siren_fault" when it is not.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // A siren that was cut, unplugged or shorted is the quietest way to defeat an alarm: the relay clicks and nothing sounds. The siren's wire goes through a small resistor network (an end-of-line
 // resistor and a divider chosen by the installer) so that the voltage on the return pin tells the three states of the loop apart, the way the zones' loops do (alarm_zone.hpp):

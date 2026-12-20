@@ -1,5 +1,5 @@
 // ARMOR-NODE-ALARM - prints the messages a node would publish and answer, one per line ("armor/alarm/<node>/<leaf> <json>"), for tests/check_samples.py.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cstdio>
 #include <string>
 #include <vector>

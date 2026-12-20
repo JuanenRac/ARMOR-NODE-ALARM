@@ -1,7 +1,7 @@
 // ARMOR-NODE-ALARM - host tests of the supervision of the siren's wiring (core/siren_loop.hpp): the bands of the return line, the time a reading has to hold, what is not judged while the siren
 // sounds, a return line that cannot be read, the settings, the state message ("siren_loop" and "siren_fault") and the refusal to arm that is off until the settings turn it on. The loop is
 // simulated: a siren that is connected, cut, shorted or sounding, with noise on the line. No board has the return input yet.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 #include <cstdint>
 #include <cstdio>
 #include <string>

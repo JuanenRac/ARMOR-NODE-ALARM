@@ -1,5 +1,5 @@
 // ARMOR-NODE-ALARM - the alarm at work, without the hardware: the wired zones' readings go in, the panel's state and the siren come out.
-// Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // What the node does on every turn of its loop: each enabled zone's reading (millivolts at its pin, from the ADC) is classified (alarm_zone.hpp), debounced and handed to the panel
 // (alarm_panel.hpp); the panel's clock runs; the siren is on while the panel says so; and the state message is made. The readings and the clock are handed in, so the firmware gives it the
