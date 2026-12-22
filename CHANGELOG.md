@@ -7,6 +7,7 @@ All notable changes to this project are documented here.
 ### Changed
 
 - **A host test for the limits and failures of the calendar arithmetic and of the task heartbeat:** the days and the offset from UTC (leap years, the century rules, dates before 1970, half-hour and quarter-hour zones, the rounding of the seconds), the exact edge of the silence limit, the time counted from the end of an excuse, a clock that goes back (never a false "stuck"), the full table of watched tasks and the long names. No change to the firmware.
+- **The code files carry the header of authorship:** the name of the repository and the path of the file, the author with the mail and the licence, in the comment style of each language (comments only, no change of behaviour).
 
 - The name and e-mail of the author are now in the file headers and at the start of the README.
 - **The workflow that fetches the other repositories tries a failed clone again:** up to three attempts with a short wait, so a network hiccup no longer turns the run red. The shared workflow also takes `actions/setup-node` 7.2.0.
