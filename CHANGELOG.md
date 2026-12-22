@@ -3,16 +3,17 @@
 All notable changes to this project are documented here.
 
 ## [Unreleased]
-
 ### Changed
 
-- **A host test for the limits and failures of the calendar arithmetic and of the task heartbeat:** the days and the offset from UTC (leap years, the century rules, dates before 1970, half-hour and quarter-hour zones, the rounding of the seconds), the exact edge of the silence limit, the time counted from the end of an excuse, a clock that goes back (never a false "stuck"), the full table of watched tasks and the long names. No change to the firmware.
-- **The code files carry the header of authorship:** the name of the repository and the path of the file, the author with the mail and the licence, in the comment style of each language (comments only, no change of behaviour).
-
-- The name and e-mail of the author are now in the file headers and at the start of the README.
 - **The workflow that fetches the other repositories tries a failed clone again:** up to three attempts with a short wait, so a network hiccup no longer turns the run red. The shared workflow also takes `actions/setup-node` 7.2.0.
 
 - **A host test holds that the default refuses a pause or a standby while the panel guards:** with `server.refuse_pause_armed` on (the default) both are answered `busy_guarding` while armed, counting down or ringing, a restart is still taken, and with the option cleared both pass. Tested on a computer; not tried on a board.
+
+- **A host test for the limits and failures of the calendar arithmetic and of the task heartbeat:** the days and the offset from UTC (leap years, the century rules, dates before 1970, half-hour and quarter-hour zones, the rounding of the seconds), the exact edge of the silence limit, the time counted from the end of an excuse, a clock that goes back (never a false "stuck"), the full table of watched tasks and the long names. No change to the firmware.
+
+- **The code files carry the header of authorship:** the name of the repository and the path of the file, the author with the mail and the licence, in the comment style of each language (comments only, no change of behaviour).
+
+- The name and e-mail of the author are now in the file headers and at the start of the README.
 
 - **The task-stack guard follows the shared base:** its table knows the `mqtt-pace` task, and the base marker of the node says so.
 - **The two application slots are 5 MB (were 3 MB) and the partition table has room to grow:** settings store 128 KB, core dump 256 KB, `ota_0` and `ota_1` of 5 MB each and a data reserve up to the end of the 16 MB flash (`partitions.csv`, shared with the other nodes). The panel upload and the update from GitHub no longer carry a fixed limit: the size of the slot is read from the partition and an image that does not fit is refused with `image_too_big_for_slot` (told in the panel in eight languages, with the size of the slots in the help of the update). The offsets move, so the first installation of this table is by cable with the complete image on an erased flash, after saving the settings with `config/export` and importing them again; the steps are in the documentation. A node that keeps the old table still takes an update over the air that fits its 3 MB slots.
