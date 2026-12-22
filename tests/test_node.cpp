@@ -9,6 +9,7 @@
 #include "../core/alarm_config.hpp"
 #include "../core/alarm_message.hpp"
 #include "../core/alarm_runner.hpp"
+#include "../core/control_gate.hpp"
 
 static int failures = 0;
 static int checks = 0;
@@ -170,6 +171,27 @@ static void test_refuse_pause_armed_default() {
   // and turned on again
   problems.clear();
   CHECK(config::load("{\"server\":{\"refuse_pause_armed\":true}}", off, again, problems) && again.server.refuse_pause_armed);
+}
+
+// With the default settings an armed (counting down or ringing) panel cannot be paused or put on standby by an order of the server, and a restart is still taken;
+// with the option cleared the same orders pass. The busy state is derived from the option the way the node's start-up code does.
+static void test_armed_panel_cannot_be_paused_by_default() {
+  using control::Busy; using control::Operation; using control::Refusal;
+  const std::string token = "0123456789abcdef0123456789abcdef";
+  const control::Situation running{control::State::kRunning, false};
+  const auto busy_for = [](const config::Settings& s, bool guarding) { return s.server.refuse_pause_armed && guarding ? Busy::kGuarding : Busy::kNone; };
+  const config::Settings fresh = config::default_settings("a1b2c3");
+  config::Settings cleared = fresh; cleared.server.refuse_pause_armed = false;
+  for (const Operation o : {Operation::kPause, Operation::kStandby}) {
+    control::Gate gate;
+    CHECK(gate.arm(1000, 3600, o, busy_for(fresh, true), running, token).refusal == Refusal::kBusyGuarding);
+    control::Gate disarmed;
+    CHECK(disarmed.arm(1000, 3600, o, busy_for(fresh, false), running, token).refusal == Refusal::kNone);
+    control::Gate off;
+    CHECK(off.arm(1000, 3600, o, busy_for(cleared, true), running, token).refusal == Refusal::kNone);
+  }
+  control::Gate restart;
+  CHECK(restart.arm(1000, 3600, Operation::kRestart, busy_for(fresh, true), running, token).refusal == Refusal::kNone);
 }
 
 // ---- the messages --------------------------------------------------------------------------------------------------------------------
@@ -530,6 +552,7 @@ int main() {
   test_panel_settings();
   test_document();
   test_refuse_pause_armed_default();
+  test_armed_panel_cannot_be_paused_by_default();
   test_state_and_commands();
   test_runner();
   test_debounce_and_tamper();
