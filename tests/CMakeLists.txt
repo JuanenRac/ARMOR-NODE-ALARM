@@ -25,6 +25,8 @@ add_executable(test_keypad_settings test_keypad_settings.cpp)
 add_executable(emit_samples emit_samples.cpp)
 
 add_executable(test_limits test_limits.cpp)
+# the limits and failures of the calendar arithmetic of the clock offset and of the heartbeat of the watched tasks (a clock that goes back, a full table)
+add_executable(test_time_limits test_time_limits.cpp)
 
 # rules shared with the other nodes (ARMOR-COMMON/firmware_base/tests); the _eth builds are the s3-eth board profile
 add_executable(test_shared test_shared.cpp)
@@ -88,6 +90,7 @@ add_test(NAME shared_node_eth COMMAND test_shared_node_eth)
 add_test(NAME image_board COMMAND test_image_board)
 add_test(NAME image_board_eth COMMAND test_image_board_eth)
 add_test(NAME limits COMMAND test_limits)
+add_test(NAME time_limits COMMAND test_time_limits)
 
 # the panel's texts: eight languages in every row and a text for every error the firmware can answer with
 find_package(Python3 COMPONENTS Interpreter)
