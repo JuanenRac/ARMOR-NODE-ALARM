@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- **The pictures of the web panel are taken again:** they showed an earlier version of the panel; they are the real panel over made-up data.
+
 ## [0.6.8] - Pause refusal and calendar tests, larger firmware slots
 ### Changed
 
