@@ -28,14 +28,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-00599c.svg" alt="Language">
   <img src="https://img.shields.io/badge/Zones-wired%20%2B%20Zigbee-ffb020.svg" alt="Zones">
   <img src="https://img.shields.io/badge/Checks-489%2C145-2ea44f.svg" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-37%20host%20programs-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-38%20host%20programs-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.6.8-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-functional-00E5FF.svg" alt="Maturity">
 </p>
 
 ---
 
-**Verificação de honestidade - o que funciona hoje:** O que existe é o **núcleo do alarme** (o que é uma zona, como um laço com fios lido pelo ADC se torna um estado, as regras da central: armar, atrasos, o alarme, a sirene, o PIN com bloqueio) e o **firmware do nó** construído sobre ele (definições, painel web, mensagens com o servidor, a ponte do rádio Zigbee, um coordenador Zigbee na rede, relés, Bluetooth, atualizações assinadas), que compila para as duas placas; o núcleo, as definições, as mensagens e o painel num navegador real contra um nó de substituição são testados num computador em 37 programas de teste. **Nada correu numa placa nem numa instalação real, nenhuma zona foi ligada com fios nem sirene ligada, a conversa Zigbee do próprio nó com um coordenador (local ou na rede) está escrita e testada contra um coordenador de substituição mas nunca correu contra um coordenador ou sensor reais, e isto não é um sistema de alarme certificado.**
+**Verificação de honestidade - o que funciona hoje:** O que existe é o **núcleo do alarme** (o que é uma zona, como um laço com fios lido pelo ADC se torna um estado, as regras da central: armar, atrasos, o alarme, a sirene, o PIN com bloqueio) e o **firmware do nó** construído sobre ele (definições, painel web, mensagens com o servidor, a ponte do rádio Zigbee, um coordenador Zigbee na rede, relés, Bluetooth, atualizações assinadas), que compila para as duas placas; o núcleo, as definições, as mensagens e o painel num navegador real contra um nó de substituição são testados num computador em 38 programas de teste. **O nó arranca numa placa real. Não se cablou nenhuma zona nem se ligou nenhuma sirene, não correu numa instalação real, a conversa Zigbee própria do nó com um coordenador (local ou na rede) está escrita e testada contra um coordenador de substituição, mas nunca correu contra um coordenador ou um sensor reais, e este não é um sistema de alarme certificado.**
 
 ---
 
@@ -47,10 +47,10 @@ GPL-3.0-or-later - see LICENSE
 | Maturidade | Funcional |
 | Função | Nó de campo central de alarme para ESP32-S3 (família: Field Nodes, pai: ARMOR-COMMON) |
 | Tecnologia | C++17, ESP-IDF 5.5.5, ESP32-S3 |
-| Testes | 37 programas de anfitrião e 7 em Python (`ctest`) |
+| Testes | 38 programas de anfitrião e 7 em Python (`ctest`) |
 | Entradas | Até 8 laços cablados, sensores Zigbee (IAS Zone) e sirene (IAS WD), 4 botões |
 | Funciona em | Uma placa ESP32-S3 (Ethernet ou Wi-Fi) com a placa base; testes de anfitrião em qualquer computador |
-| Em hardware real | Nenhum ainda: nenhuma placa, zona, sirene ou coordenador Zigbee ligados (só testes no computador, a compilação e o painel num navegador) |
+| Em hardware real | O nó arranca numa placa real; sem zona, sirene nem coordenador Zigbee ligados |
 | Licença | GPL-3.0-or-later |
 
 **Ir para:** [Visão geral](#-visão-geral) · [Arquitetura](#-arquitetura) · [Segurança](#-segurança-e-proteção) · [Interfaces](#-interfaces) · [Configuração](#-configuração) · [Início rápido](#-início-rápido) · [Testes](#-testes) · [Problemas](#-resolução-de-problemas) · [Estrutura](#-estrutura-do-repositório) · [Relacionados](#-projetos-relacionados)
@@ -64,10 +64,10 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Área | Estado | O que significa aqui |
 |---|---|---|
 | Software | 🟢 | O firmware compila no contentor ESP-IDF 5.5.5 para as duas placas (Wi-Fi e Ethernet). |
-| Testes | 🟢 | Passam todas as verificações em 37 programas de anfitrião (`ctest`): as zonas, os laços cablados lidos pelo ADC, as regras de armar, atrasos, sirene e PIN, as definições e as mensagens. |
+| Testes | 🟢 | Passam todas as verificações em 38 programas de anfitrião (`ctest`): as zonas, os laços cablados lidos pelo ADC, as regras de armar, atrasos, sirene e PIN, as definições e as mensagens. |
 | Protocolos e dados | 🟠 | A conversa Zigbee do próprio nó com um coordenador, local ou na rede, só foi testada contra um coordenador simulado; nunca encontrou um coordenador ou um sensor reais. |
 | Interface | 🟡 | O painel web foi exercitado num navegador real contra um nó simulado, não numa placa. |
-| Hardware | 🔴 | Nenhuma placa construída, nenhuma zona cablada e nenhuma sirene ou coordenador Zigbee ligados: nada funcionou numa instalação real. |
+| Hardware | 🟠 | O nó arranca numa placa real; sem zonas cabladas nem sirene ou coordenador Zigbee ligados: nada correu numa instalação real. |
 | Segurança | 🟠 | O PIN com bloqueio, o código de configuração, o limite de acessos e as atualizações assinadas estão testados no anfitrião; não houve revisão independente e este não é um sistema de alarme certificado. |
 | Atualizações | 🟠 | As verificações de hash e de assinatura Ed25519 e a lógica de retrocesso passam no anfitrião; uma atualização pelo ar nunca foi executada numa placa. |
 | Escrita nos equipamentos | 🟠 | A sirene e os relés são comandados pelas regras do alarme e testados contra simulações; nenhum foi ligado a uma sirene ou a um relé reais. |
@@ -84,7 +84,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 * **O plano:** uma ponte na placa do nó elétrico (um rádio Zigbee, zonas com fio, um relé de sirene) que funciona com o ARMOR-SERVER e **continua a vigiar quando o servidor está ausente**: uma central toma o rádio ao servidor através da ponte Zigbee do ARMOR-NODE-ELECTRICAL. Veja [o desenho](docs/DESIGN.md) e [a continuidade](docs/FAILOVER.md).
 * **O nó:** firmware para o ESP32-S3 (Ethernet PoE ou Wi-Fi) com até oito zonas com fio, a sirene num relé, o painel web de cada nó em oito idiomas, o rádio Zigbee emprestado ao Zigbee2MQTT, e as mensagens `armor/alarm/<node>/state|command|result`; o servidor só pode armar e desarmar quando três interruptores independentes o permitem. Veja [o firmware](docs/NODE_FIRMWARE.md), [as mensagens](docs/ALARM_MESSAGES.md) e [o hardware](docs/HARDWARE.md).
 * **Tomar o rádio:** depois de o Zigbee2MQTT do servidor ter estado ausente durante um tempo definido, o nó levanta ele próprio o coordenador (ZNP), lê os sensores das zonas que o nomeiam (IAS Zone) e comanda sirenes Zigbee (IAS WD), e larga-o assim que o cliente volta.
-* **Ainda não:** um coordenador ou sensor real, o hardware e qualquer teste numa instalação real.
+* **Ainda não:** um coordenador ou sensor reais nem qualquer ensaio numa instalação real.
 * **Um reinício não desarma a casa:** o modo, um alarme em curso e as zonas deixadas de fora guardam-se na flash e retomam-se no arranque; um laço cortado ou em curto-circuito nunca se deixa de fora; as mensagens passam por uma fila (sem bloqueio mútuo com o broker) e o cão de guarda reinicia a placa se a tarefa que lê as zonas parar.
 * **Atualizações pelo ar assinadas:** o nó só instala do GitHub uma imagem cujo SHA-256 coincide e que leva uma assinatura Ed25519 válida do responsável (a chave pública está no firmware, a privada nunca sai do responsável); um ficheiro carregado à mão por um administrador no painel continua a ser aceite. As páginas e mensagens do painel estão em oito idiomas.
 * **Emparelhamento Bluetooth com PIN:** o PIN de seis dígitos deriva do código de configuração, é impresso na consola USB e mostrado a um administrador no painel; o telemóvel tem de o introduzir antes de poder escrever as definições do nó.
@@ -162,7 +162,7 @@ Capturadas numa bancada de testes com dados de exemplo inventados e sem qualquer
 | Uma ordem do servidor que ninguém autorizou | Armar, desarmar e silenciar a partir do servidor exigem TRÊS interruptores (a definição do nó, a lista de acesso do broker e `ARMOR_ALARM_COMMANDS=1` no servidor), o servidor pede o PIN do utilizador antes de enviar um desarme ou um silêncio, e tudo está desligado por omissão; o relé da sirene pertence só ao alarme (nem o broker, nem a central nem o painel o podem mover) |
 | Mensagens Zigbee forjadas | O tópico `armor/alarm/<id>/zigbee` leva um HMAC-SHA256 sobre nó, zona, estado, bateria e sequência com a chave da central (64 hex digitados no painel), e a sequência só sobe; o tópico da política leva `config_hash`, `zone_feed` e a sua assinatura, cada um dos quais pode ser fixado no nó |
 
-Não é um sistema de alarme certificado ([docs/SAFETY.md](docs/SAFETY.md)): é um projeto doméstico e nunca correu numa placa nem numa instalação real. Se o servidor faltar a central decide sozinha, e se também falhar o nó ou o seu rádio ninguém vigia. Leia [SECURITY.md](SECURITY.md) para comunicar uma vulnerabilidade.
+Não é um sistema de alarme certificado ([docs/SAFETY.md](docs/SAFETY.md)): é um projeto doméstico: a sua placa arranca, mas os sensores, as sirenes e uma instalação real não foram experimentados. Se o servidor faltar a central decide sozinha, e se também falhar o nó ou o seu rádio ninguém vigia. Leia [SECURITY.md](SECURITY.md) para comunicar uma vulnerabilidade.
 
 ## 🔌 Interfaces
 
@@ -210,7 +210,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-37 programas de teste de anfitrião e 7 verificações Python correm com `ctest`, compiladas com `-Werror`.
+38 programas de teste de anfitrião e 7 verificações Python correm com `ctest`, compiladas com `-Werror`.
 
 Verificações Python: os textos do painel em oito línguas, as tarefas, os caminhos de gravação, a sessão Bluetooth sob o seu bloqueio e as rotas que o painel chama (e, em alguns nós, os códigos HTTP ou os glifos dos tipos de letra)
 
@@ -283,7 +283,7 @@ ARMOR-NODE-ALARM/
 
 * A conversa Zigbee do próprio nó com um coordenador, local ou na rede, só foi testada contra um coordenador simulado; nunca encontrou um coordenador ou um sensor reais.
 * O painel web foi exercitado num navegador real contra um nó simulado, não numa placa.
-* Nenhuma placa construída, nenhuma zona cablada e nenhuma sirene ou coordenador Zigbee ligados: nada funcionou numa instalação real.
+* O nó arranca numa placa real; sem zonas cabladas nem sirene ou coordenador Zigbee ligados: nada correu numa instalação real.
 * O PIN com bloqueio, o código de configuração, o limite de acessos e as atualizações assinadas estão testados no anfitrião; não houve revisão independente e este não é um sistema de alarme certificado.
 * As verificações de hash e de assinatura Ed25519 e a lógica de retrocesso passam no anfitrião; uma atualização pelo ar nunca foi executada numa placa.
 * A sirene e os relés são comandados pelas regras do alarme e testados contra simulações; nenhum foi ligado a uma sirene ou a um relé reais.
@@ -306,7 +306,7 @@ O **A.R.M.O.R.** (Autonomous Radar & Multimodal Observation Range) é um sistema
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - Nó elétrico: contadores, a mensagem das leituras da rede e as regras de comutação
 * **ARMOR-NODE-ALARM** (este repositório) - Nó e painel de alarme: zonas, armar, atrasos, sirene e PIN, com o servidor ou sem ele
 * **[ARMOR-NODE-HMI](https://github.com/JuanenRac/ARMOR-NODE-HMI)** - Painel tátil: o estado do sistema num ecrã de parede, armar e reconhecer, e a casa do assistente de voz
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Ecrã tátil solar: as baterias e os inversores tal como o ARMOR-SERVER os conhece (funciona na sua placa real; a atualização pela rede ainda não foi experimentada nela)
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Ecrã tátil solar: as baterias e os inversores tal como o ARMOR-SERVER os conhece (funciona na sua placa real)
 * **[ARMOR-NETWORK](https://github.com/JuanenRac/ARMOR-NETWORK)** - A rede local: os seus dispositivos, a internet e o que muda
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - Coordenador central: telemetria, alarmes, dispositivos, leituras solares e câmaras
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - Consola web: câmaras, radar, alarmes, energia solar e o desenhador 2D/3D do local

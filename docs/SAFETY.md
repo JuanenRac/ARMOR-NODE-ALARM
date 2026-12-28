@@ -1,6 +1,6 @@
 # Safety: what this project does and does not claim
 
-- **This is not a certified alarm system.** It is a home project: its rules and its firmware are tested on a computer and in a browser against a stand-in node, and have never run on a board or on a real installation. Do not rely on it where a certified system, or a monitoring service, is required, and keep the protections the installation already has (smoke detectors that sound by themselves, for example).
+- **This is not a certified alarm system.** It is a home project: its rules and its firmware are tested on a computer and in a browser against a stand-in node, and the firmware boots on a real board, but it has never run on a real installation. Do not rely on it where a certified system, or a monitoring service, is required, and keep the protections the installation already has (smoke detectors that sound by themselves, for example).
 - **A siren is loud.** It stops by itself after a time, and a correct PIN silences it at once without disarming (the alarm stays latched and recorded; a zone that has not sounded yet may sound it again); keep the time reasonable and respect the rules of where you live about sirens.
 - **A wired loop and a siren relay carry low voltage.** Mains never goes on the node's board; whatever a relay switches is wired by someone qualified, with its own protection. See the base board's notes in ARMOR-NODE-ELECTRICAL.
 - **A smoke detector or a panic button that is sounding is never left out** when arming is forced.

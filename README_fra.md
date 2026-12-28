@@ -28,14 +28,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-00599c.svg" alt="Langage">
   <img src="https://img.shields.io/badge/Zones-wired%20%2B%20Zigbee-ffb020.svg" alt="Zones">
   <img src="https://img.shields.io/badge/Checks-489%2C145-2ea44f.svg" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-37%20host%20programs-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-38%20host%20programs-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.6.8-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-functional-00E5FF.svg" alt="Maturité">
 </p>
 
 ---
 
-**Vérification d'honnêteté - ce qui fonctionne aujourd'hui :** Ce qui existe, c'est le **cœur de l'alarme** (ce qu'est une zone, comment une boucle câblée lue par l'ADC devient un état, les règles de la centrale : armement, temporisations, l'alarme, la sirène, le PIN avec verrouillage) et le **firmware du nœud** construit dessus (réglages, panneau web, messages avec le serveur, le pont de la radio Zigbee, un coordinateur Zigbee sur le réseau, relais, Bluetooth, mises à jour signées), qui se compile pour les deux cartes ; le cœur, les réglages, les messages et le panneau dans un vrai navigateur contre un nœud factice sont testés sur un ordinateur dans 37 programmes de test. **Rien n'a tourné sur une carte ni sur une installation réelle, aucune zone n'a été câblée ni aucune sirène connectée, la conversation Zigbee du nœud avec un coordinateur (local ou sur le réseau) est écrite et testée contre un coordinateur factice mais n'a jamais tourné contre un vrai coordinateur ni un vrai capteur, et ce n'est pas un système d'alarme certifié.**
+**Vérification d'honnêteté - ce qui fonctionne aujourd'hui :** Ce qui existe, c'est le **cœur de l'alarme** (ce qu'est une zone, comment une boucle câblée lue par l'ADC devient un état, les règles de la centrale : armement, temporisations, l'alarme, la sirène, le PIN avec verrouillage) et le **firmware du nœud** construit dessus (réglages, panneau web, messages avec le serveur, le pont de la radio Zigbee, un coordinateur Zigbee sur le réseau, relais, Bluetooth, mises à jour signées), qui se compile pour les deux cartes ; le cœur, les réglages, les messages et le panneau dans un vrai navigateur contre un nœud factice sont testés sur un ordinateur dans 38 programmes de test. **Le nœud démarre sur une vraie carte. Aucune zone n'a été câblée et aucune sirène branchée, il n'a pas tourné dans une installation réelle, la conversation Zigbee propre du nœud avec un coordinateur (local ou sur le réseau) est écrite et testée contre un coordinateur de substitution mais n'a jamais tourné contre un vrai coordinateur ni un vrai capteur, et ce n'est pas un système d'alarme certifié.**
 
 ---
 
@@ -47,10 +47,10 @@ GPL-3.0-or-later - see LICENSE
 | Maturité | Fonctionnel |
 | Rôle | Nœud de terrain centrale d'alarme pour ESP32-S3 (famille : Field Nodes, parent : ARMOR-COMMON) |
 | Technologie | C++17, ESP-IDF 5.5.5, ESP32-S3 |
-| Tests | 37 programmes hôte et 7 contrôles Python (`ctest`) |
+| Tests | 38 programmes hôte et 7 contrôles Python (`ctest`) |
 | Entrées | Jusqu'à 8 boucles câblées, capteurs Zigbee (IAS Zone) et sirène (IAS WD), 4 boutons |
 | Fonctionne sur | Une carte ESP32-S3 (Ethernet ou Wi-Fi) avec la carte de base ; tests sur hôte sur n'importe quel ordinateur |
-| Sur matériel réel | Aucun pour l'instant : ni carte, ni zone, ni sirène, ni coordinateur Zigbee connectés (seulement des tests sur ordinateur, la compilation et le panneau dans un navigateur) |
+| Sur matériel réel | Le nœud démarre sur une vraie carte ; aucune zone, sirène ni coordinateur Zigbee branché |
 | Licence | GPL-3.0-or-later |
 
 **Aller à :** [Présentation](#-présentation) · [Architecture](#-architecture) · [Sécurité](#-sécurité-et-protection) · [Interfaces](#-interfaces) · [Configuration](#-configuration) · [Démarrage rapide](#-démarrage-rapide) · [Tests](#-tests) · [Dépannage](#-dépannage) · [Structure](#-structure-du-dépôt) · [Liés](#-projets-liés)
@@ -64,10 +64,10 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Logiciel | 🟢 | Le firmware compile dans le conteneur ESP-IDF 5.5.5 pour les deux cartes (Wi-Fi et Ethernet). |
-| Tests | 🟢 | Toutes les vérifications dans 37 programmes d'hôte réussissent (`ctest`) : les zones, les boucles câblées lues par le CAN, les règles d'armement, de temporisation, de sirène et de PIN, les réglages et les messages. |
+| Tests | 🟢 | Toutes les vérifications dans 38 programmes d'hôte réussissent (`ctest`) : les zones, les boucles câblées lues par le CAN, les règles d'armement, de temporisation, de sirène et de PIN, les réglages et les messages. |
 | Protocoles et données | 🟠 | La conversation Zigbee du nœud lui-même avec un coordinateur, local ou sur le réseau, n'est testée que contre un coordinateur simulé ; elle n'a jamais rencontré un vrai coordinateur ni un vrai capteur. |
 | Interface | 🟡 | Le panneau web a été essayé dans un vrai navigateur contre un nœud simulé, pas sur une carte. |
-| Matériel | 🔴 | Aucune carte construite, aucune zone câblée et ni sirène ni coordinateur Zigbee connectés : rien n'a tourné sur une installation réelle. |
+| Matériel | 🟠 | Le nœud démarre sur une vraie carte ; aucune zone câblée, ni sirène ni coordinateur Zigbee branché : rien n'a tourné dans une installation réelle. |
 | Sécurité | 🟠 | Le PIN avec verrouillage, le code de configuration, la limite de connexions et les mises à jour signées sont testés sur l'hôte ; il n'y a pas eu de revue indépendante et ce n'est pas un système d'alarme certifié. |
 | Mises à jour | 🟠 | Les contrôles de hash et de signature Ed25519 et la logique de retour arrière réussissent sur l'hôte ; une mise à jour par voie hertzienne n'a jamais été exécutée sur une carte. |
 | Écriture sur les équipements | 🟠 | La sirène et les relais sont pilotés par les règles de l'alarme et testés contre des simulations ; aucun n'a été relié à une vraie sirène ou à un vrai relais. |
@@ -84,7 +84,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 * **Le plan :** une passerelle sur la carte du nœud électrique (radio Zigbee, zones câblées, relais de sirène) qui travaille avec ARMOR-SERVER et **continue de surveiller quand le serveur est absent** : une centrale reprend la radio au serveur par le pont Zigbee d'ARMOR-NODE-ELECTRICAL. Voir [la conception](docs/DESIGN.md) et [la reprise](docs/FAILOVER.md).
 * **Le nœud :** firmware pour l'ESP32-S3 (Ethernet PoE ou Wi-Fi) avec jusqu'à huit zones câblées, la sirène sur un relais, le panneau web de tous les nœuds en huit langues, la radio Zigbee prêtée à Zigbee2MQTT et les messages `armor/alarm/<nœud>/state|command|result` ; le serveur ne peut armer et désarmer que si trois interrupteurs indépendants l'autorisent. Voir [le firmware](docs/NODE_FIRMWARE.md), [les messages](docs/ALARM_MESSAGES.md) et [le matériel](docs/HARDWARE.md).
 * **Prendre la radio :** quand Zigbee2MQTT du serveur est absent depuis un temps donné, le nœud démarre lui-même le coordinateur (ZNP), lit les capteurs des zones qui en nomment un (IAS Zone) et commande des sirènes Zigbee (IAS WD), et la rend dès que le client revient.
-* **Pas encore :** un vrai coordinateur ou capteur, le matériel et tout essai sur une installation réelle.
+* **Pas encore :** un vrai coordinateur ou capteur et tout essai dans une installation réelle.
 * **Un redémarrage ne désarme pas la maison :** le mode, une alarme en cours et les zones exclues sont gardés en flash et repris au démarrage ; une boucle coupée ou en court-circuit n'est jamais exclue ; les messages passent par une file (pas d'interblocage avec le broker) et le chien de garde redémarre la carte si la tâche qui lit les zones s'arrête.
 * **Mises à jour par radio signées :** le nœud n'installe depuis GitHub qu'une image dont le SHA-256 correspond et qui porte une signature Ed25519 valide du responsable (la clé publique est dans le firmware, la privée ne quitte jamais le responsable) ; un fichier envoyé à la main par un administrateur dans le panneau reste accepté. Les pages et messages du panneau sont en huit langues.
 * **Appairage Bluetooth avec un PIN :** le PIN à six chiffres est dérivé du code de configuration, imprimé sur la console USB et montré à un administrateur dans le panneau ; le téléphone doit le saisir avant de pouvoir écrire les réglages du nœud.
@@ -162,7 +162,7 @@ Capturées sur un banc d'essai avec des données d'exemple fictives et sans inst
 | Un ordre du serveur que personne n'a autorisé | Armer, désarmer et faire taire depuis le serveur exigent TROIS interrupteurs (le réglage du nœud, la liste d'accès du broker et `ARMOR_ALARM_COMMANDS=1` sur le serveur), le serveur demande le PIN de l'utilisateur avant d'envoyer un désarmement ou un silence, et tout est désactivé par défaut ; le relais de la sirène appartient à l'alarme seule (ni le broker, ni la centrale, ni le panneau ne peuvent le bouger) |
 | Faux messages Zigbee | Le topic `armor/alarm/<id>/zigbee` porte un HMAC-SHA256 sur nœud, zone, état, batterie et séquence avec la clé de la centrale (64 hex saisis dans le panneau), et la séquence ne fait que monter ; le topic de politique porte `config_hash`, `zone_feed` et sa signature, chacun pouvant être fixé sur le nœud |
 
-Ce n'est pas un système d'alarme certifié ([docs/SAFETY.md](docs/SAFETY.md)) : c'est un projet domestique qui n'a jamais tourné sur une carte ni dans une vraie installation. Si le serveur est absent, la centrale décide seule, et si le nœud ou sa radio tombe aussi, personne ne surveille. Lisez [SECURITY.md](SECURITY.md) pour signaler une vulnérabilité.
+Ce n'est pas un système d'alarme certifié ([docs/SAFETY.md](docs/SAFETY.md)) : c'est un projet domestique : sa carte démarre, mais les capteurs, les sirènes et une vraie installation n'ont pas été essayés. Si le serveur est absent, la centrale décide seule, et si le nœud ou sa radio tombe aussi, personne ne surveille. Lisez [SECURITY.md](SECURITY.md) pour signaler une vulnérabilité.
 
 ## 🔌 Interfaces
 
@@ -210,7 +210,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-37 programmes de test sur hôte et 7 contrôles Python tournent sous `ctest`, compilés avec `-Werror`.
+38 programmes de test sur hôte et 7 contrôles Python tournent sous `ctest`, compilés avec `-Werror`.
 
 Contrôles Python : les textes du panneau en huit langues, les tâches, les chemins de sauvegarde, la session Bluetooth sous son verrou et les routes appelées par le panneau (et, dans certains nœuds, les codes HTTP ou les glyphes des polices)
 
@@ -283,7 +283,7 @@ ARMOR-NODE-ALARM/
 
 * La conversation Zigbee du nœud lui-même avec un coordinateur, local ou sur le réseau, n'est testée que contre un coordinateur simulé ; elle n'a jamais rencontré un vrai coordinateur ni un vrai capteur.
 * Le panneau web a été essayé dans un vrai navigateur contre un nœud simulé, pas sur une carte.
-* Aucune carte construite, aucune zone câblée et ni sirène ni coordinateur Zigbee connectés : rien n'a tourné sur une installation réelle.
+* Le nœud démarre sur une vraie carte ; aucune zone câblée, ni sirène ni coordinateur Zigbee branché : rien n'a tourné dans une installation réelle.
 * Le PIN avec verrouillage, le code de configuration, la limite de connexions et les mises à jour signées sont testés sur l'hôte ; il n'y a pas eu de revue indépendante et ce n'est pas un système d'alarme certifié.
 * Les contrôles de hash et de signature Ed25519 et la logique de retour arrière réussissent sur l'hôte ; une mise à jour par voie hertzienne n'a jamais été exécutée sur une carte.
 * La sirène et les relais sont pilotés par les règles de l'alarme et testés contre des simulations ; aucun n'a été relié à une vraie sirène ou à un vrai relais.
@@ -306,7 +306,7 @@ Le README et les textes existent en anglais, espagnol, français, italien, allem
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - Nœud électrique : compteurs, le message des mesures du réseau et les règles de commutation
 * **ARMOR-NODE-ALARM** (ce dépôt) - Nœud et centrale d'alarme : zones, armement, temporisations, sirène et PIN, avec ou sans le serveur
 * **[ARMOR-NODE-HMI](https://github.com/JuanenRac/ARMOR-NODE-HMI)** - Panneau tactile : l'état du système sur un écran mural, armer et acquitter, et la maison de l'assistant vocal
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Écran tactile solaire : les batteries et les onduleurs tels qu'ARMOR-SERVER les connaît (tourne sur sa vraie carte ; la mise à jour par le réseau n'y a pas été essayée)
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - Écran tactile solaire : les batteries et les onduleurs tels qu'ARMOR-SERVER les connaît (tourne sur sa vraie carte)
 * **[ARMOR-NETWORK](https://github.com/JuanenRac/ARMOR-NETWORK)** - Le réseau local : ses appareils, internet et ce qui change
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - Coordinateur central : télémétrie, alarmes, appareils, relevés solaires et caméras
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - Console web : caméras, radar, alarmes, énergie solaire et concepteur de site 2D/3D
