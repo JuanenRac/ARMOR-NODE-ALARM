@@ -6,6 +6,10 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **What has been proven on real hardware:** the manifest says bench evidence: the node boots on a real board; nothing wired to it has been tried.
+
+### Changed
+
 - **The pictures of the web panel are taken again:** they showed an earlier version of the panel; they are the real panel over made-up data.
 
 ## [0.6.8] - Pause refusal and calendar tests, larger firmware slots

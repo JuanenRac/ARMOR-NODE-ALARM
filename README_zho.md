@@ -28,14 +28,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-00599c.svg" alt="Language">
   <img src="https://img.shields.io/badge/Zones-wired%20%2B%20Zigbee-ffb020.svg" alt="Zones">
   <img src="https://img.shields.io/badge/Checks-489%2C145-2ea44f.svg" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-37%20host%20programs-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-38%20host%20programs-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.6.8-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-functional-00E5FF.svg" alt="Maturity">
 </p>
 
 ---
 
-**诚实性检查 - 今天真正能运行的部分：** 目前存在的是**报警核心**（什么是防区、ADC 读取的有线回路如何变成状态、主机的规则：布防、延时、报警、警笛、带锁定的 PIN）以及建立在其上的**节点固件**（设置、网页面板、与服务器的消息、Zigbee 无线电的桥接、网络上的 Zigbee 协调器、继电器、蓝牙、签名更新），可为两种板子构建；核心、设置、消息以及在真实浏览器中对照替身节点的面板，在计算机上用 37 个测试程序进行测试。**没有任何东西在板上或真实安装中运行过，没有接过任何防区，也没有连接过警笛；节点自己与协调器（本地或网络上）的 Zigbee 对话已编写并对照替身协调器测试，但从未对照真实的协调器或传感器运行，而且这不是经过认证的报警系统。**
+**诚实性检查 - 今天真正能运行的部分：** 目前存在的是**报警核心**（什么是防区、ADC 读取的有线回路如何变成状态、主机的规则：布防、延时、报警、警笛、带锁定的 PIN）以及建立在其上的**节点固件**（设置、网页面板、与服务器的消息、Zigbee 无线电的桥接、网络上的 Zigbee 协调器、继电器、蓝牙、签名更新），可为两种板子构建；核心、设置、消息以及在真实浏览器中对照替身节点的面板，在计算机上用 38 个测试程序进行测试。****节点已能在真实电路板上启动。尚未接线任何防区，也未连接任何警号，没有在真实安装环境中运行过；节点自身与协调器（本地或网络上）的 Zigbee 通信已编写并对照替身协调器测试，但从未与真实协调器或传感器运行过；本产品不是经过认证的报警系统。**
 
 ---
 
@@ -47,10 +47,10 @@ GPL-3.0-or-later - see LICENSE
 | 成熟度 | 可用 |
 | 角色 | ESP32-S3 报警面板现场节点（家族：Field Nodes，上级：ARMOR-COMMON） |
 | 技术栈 | C++17, ESP-IDF 5.5.5, ESP32-S3 |
-| 测试 | 37 个主机程序和 7 项 Python 检查（`ctest`） |
+| 测试 | 38 个主机程序和 7 项 Python 检查（`ctest`） |
 | 输入 | 最多 8 个有线回路、Zigbee 传感器（IAS Zone）和警笛（IAS WD）、4 个按钮 |
 | 运行位置 | 带底板的 ESP32-S3 电路板（以太网或 Wi-Fi）；主机测试可在任何计算机上运行 |
-| 真实硬件 | 暂无：没有连接板子、防区、警笛或 Zigbee 协调器（仅有计算机测试、构建和浏览器中的面板） |
+| 真实硬件 | 节点可在真实电路板上启动；未连接防区、警号或 Zigbee 协调器 |
 | 许可证 | GPL-3.0-or-later |
 
 **跳转到：** [概述](#-概述) · [架构](#-架构) · [安全](#-安全与防护) · [接口](#-接口) · [配置](#-配置) · [快速开始](#-快速开始) · [测试](#-测试) · [故障排除](#-故障排除) · [结构](#-仓库结构) · [相关项目](#-相关项目)
@@ -64,10 +64,10 @@ GPL-3.0-or-later - see LICENSE
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 软件 | 🟢 | 固件可在 ESP-IDF 5.5.5 容器中为两块板（Wi-Fi 和以太网）构建。 |
-| 测试 | 🟢 | 37 个主机程序中的所有检查通过（`ctest`）：防区、由 ADC 读取的有线回路、布防、延时、警笛和 PIN 规则、设置和消息。 |
+| 测试 | 🟢 | 38 个主机程序中的所有检查通过（`ctest`）：防区、由 ADC 读取的有线回路、布防、延时、警笛和 PIN 规则、设置和消息。 |
 | 协议与数据 | 🟠 | 节点自身与协调器（本地或网络上）的 Zigbee 通信只对照模拟协调器测试过；从未遇到过真实的协调器或传感器。 |
 | 界面 | 🟡 | 网页面板已在真实浏览器中对模拟节点测试过，尚未在板子上测试。 |
-| 硬件 | 🔴 | 尚未制作板子，没有接线的防区，也没有连接警笛或 Zigbee 协调器：还没有在真实的安装中运行过。 |
+| 硬件 | 🟠 | 节点可在真实电路板上启动；未接线任何防区，也未连接警号或 Zigbee 协调器：尚未在真实安装环境中运行。 |
 | 安全 | 🟠 | 带锁定的 PIN、设置码、登录限制和签名更新已在主机上测试；没有经过独立审查，这也不是经过认证的报警系统。 |
 | 更新 | 🟠 | 哈希和 Ed25519 签名检查以及回滚逻辑在主机上通过；空中更新从未在板子上运行过。 |
 | 写入设备 | 🟠 | 警笛和继电器由报警规则驱动，并对照模拟测试过；都没有连接到真实的警笛或继电器。 |
@@ -84,7 +84,7 @@ GPL-3.0-or-later - see LICENSE
 * **计划：** 在电气节点电路板上的网关（Zigbee 无线电、有线防区、警笛继电器），与 ARMOR-SERVER 配合，并在**服务器离线时继续守护**：主机通过 ARMOR-NODE-ELECTRICAL 的 Zigbee 桥接从服务器手中接管无线电。参见[设计](docs/DESIGN.md)和[接管](docs/FAILOVER.md)。
 * **节点：** ESP32-S3 固件（PoE 以太网或 Wi-Fi），最多八个有线防区，警笛接在继电器上，所有节点通用的八种语言网页面板，借给 Zigbee2MQTT 的 Zigbee 无线电，以及消息 `armor/alarm/<节点>/state|command|result`；只有三个相互独立的开关都允许时，服务器才能布防和撤防。参见[固件](docs/NODE_FIRMWARE.md)、[消息](docs/ALARM_MESSAGES.md)和[硬件](docs/HARDWARE.md)。
 * **接管无线电：** 服务器的 Zigbee2MQTT 缺席设定时间后，节点自行启动协调器（ZNP），读取指定了传感器的防区（IAS Zone）并控制 Zigbee 警笛（IAS WD），客户端一回来就交还。
-* **尚未完成：** 真实的协调器或传感器、硬件，以及在真实设施上的任何测试。
+* **尚未完成：**真实的协调器或传感器，以及任何真实安装环境中的测试。
 * **重启不会让房子撤防：** 模式、正在进行的报警和被旁路的防区保存在闪存中，启动时恢复；被剪断或短路的回路永远不会被旁路；消息经队列发送（与代理不会死锁），读取防区的任务停止时看门狗会重启开发板。
 * **签名的无线更新：**节点只会从 GitHub 安装 SHA-256 匹配且带有维护者有效 Ed25519 签名的镜像（公钥在固件中，私钥从不离开维护者）；管理员在面板中手动上传的文件仍然被接受。面板的页面和消息有八种语言。
 * **带 PIN 的蓝牙配对：**六位 PIN 由设置码派生，打印在 USB 控制台上并向管理员显示在面板中；手机必须输入它才能写入节点的设置。
@@ -162,7 +162,7 @@ ARMOR-NODE-ALARM 是报警主机：防区、布防、延时、警笛和 PIN 都�
 | 无人授权的服务器命令 | 来自服务器的布防、撤防和静音需要三个开关（节点设置、代理的访问列表和服务器上的 `ARMOR_ALARM_COMMANDS=1`），服务器在发送撤防或静音前会询问用户的 PIN，且一切默认关闭；警笛继电器只属于报警本身（代理、中心和面板都无法驱动它） |
 | 伪造的 Zigbee 消息 | 主题 `armor/alarm/<id>/zigbee` 携带用面板密钥（在面板中输入的 64 位十六进制）对节点、区域、状态、电池和序号计算的 HMAC-SHA256，且序号只会增加；策略主题携带 `config_hash`、`zone_feed` 及其签名，每一项都可以在节点上固定 |
 
-这不是经过认证的报警系统（[docs/SAFETY.md](docs/SAFETY.md)）：它是家庭项目，从未在电路板或真实安装中运行过。服务器缺失时面板独自决策，若节点或其无线电也失效，则无人监视。报告漏洞请阅读 [SECURITY.md](SECURITY.md)。
+这不是经过认证的报警系统（[docs/SAFETY.md](docs/SAFETY.md)）：它是家庭项目：电路板可以启动，但传感器、警笛和真实安装尚未试过。服务器缺失时面板独自决策，若节点或其无线电也失效，则无人监视。报告漏洞请阅读 [SECURITY.md](SECURITY.md)。
 
 ## 🔌 接口
 
@@ -210,7 +210,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-`ctest` 运行 37 个主机测试程序和 7 个 Python 检查；主机程序使用 `-Werror` 构建。
+`ctest` 运行 38 个主机测试程序和 7 个 Python 检查；主机程序使用 `-Werror` 构建。
 
 Python 检查：八种语言的面板文字、任务、保存路径、受锁保护的蓝牙会话以及面板调用的路由（部分节点还包括 HTTP 状态码或字体字形）
 
@@ -283,7 +283,7 @@ ARMOR-NODE-ALARM/
 
 * 节点自身与协调器（本地或网络上）的 Zigbee 通信只对照模拟协调器测试过；从未遇到过真实的协调器或传感器。
 * 网页面板已在真实浏览器中对模拟节点测试过，尚未在板子上测试。
-* 尚未制作板子，没有接线的防区，也没有连接警笛或 Zigbee 协调器：还没有在真实的安装中运行过。
+* 节点可在真实电路板上启动；未接线任何防区，也未连接警号或 Zigbee 协调器：尚未在真实安装环境中运行。
 * 带锁定的 PIN、设置码、登录限制和签名更新已在主机上测试；没有经过独立审查，这也不是经过认证的报警系统。
 * 哈希和 Ed25519 签名检查以及回滚逻辑在主机上通过；空中更新从未在板子上运行过。
 * 警笛和继电器由报警规则驱动，并对照模拟测试过；都没有连接到真实的警笛或继电器。
@@ -306,7 +306,7 @@ README 和文本提供英语、西班牙语、法语、意大利语、德语、�
 * **[ARMOR-NODE-ELECTRICAL](https://github.com/JuanenRac/ARMOR-NODE-ELECTRICAL)** - 电气节点：电表、电网读数的消息和切换规则
 * **ARMOR-NODE-ALARM**（本仓库） - 报警节点与面板：防区、布防、延时、警笛和 PIN，可配合服务器也可独立使用
 * **[ARMOR-NODE-HMI](https://github.com/JuanenRac/ARMOR-NODE-HMI)** - 触摸面板：壁挂屏幕上的系统状态、布防与确认，以及语音助手的所在
-* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - 太阳能触摸屏：按 ARMOR-SERVER 掌握的情况显示电池和逆变器（可在真实电路板上运行；网络更新尚未在板上试过）
+* **[ARMOR-NODE-SOLAR-HMI](https://github.com/JuanenRac/ARMOR-NODE-SOLAR-HMI)** - 太阳能触摸屏：按 ARMOR-SERVER 掌握的情况显示电池和逆变器（可在真实电路板上运行）
 * **[ARMOR-NETWORK](https://github.com/JuanenRac/ARMOR-NETWORK)** - 本地网络：其设备、互联网以及变化
 * **[ARMOR-SERVER](https://github.com/JuanenRac/ARMOR-SERVER)** - 中央协调器：遥测、报警、设备、太阳能读数和摄像头
 * **[ARMOR-STUDIO](https://github.com/JuanenRac/ARMOR-STUDIO)** - 网页控制台：摄像头、雷达、报警、太阳能以及 2D/3D 场地设计器
