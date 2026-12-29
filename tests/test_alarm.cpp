@@ -498,6 +498,51 @@ static void test_restart_and_tamper() {
   CHECK(stuck.arm(Mode::kAway, true, 3) == Refusal::kZonesOpen && stuck.phase() == Phase::kDisarmed);
 }
 
+// The clock a caller read before waiting for the panel may be older than what another caller did meanwhile: no delay and no siren ends because of it.
+static void test_older_clock_reading() {
+  Panel p(quick(), house(), "1234");
+  p.arm(Mode::kAway, false, 1000);
+  p.tick(999);
+  CHECK(p.phase() == Phase::kExitDelay);
+  p.tick(12000);
+  p.set_zone("window", ZoneState::kTriggered, 20000);
+  p.tick(19999);
+  CHECK(p.siren() && p.phase() == Phase::kAlarm);
+  Panel q(quick(), house(), "1234");
+  q.arm(Mode::kAway, false, 0); q.tick(11000);
+  q.set_zone("front-door", ZoneState::kTriggered, 20000);
+  CHECK(q.phase() == Phase::kEntryDelay);
+  q.tick(19999);
+  CHECK(q.phase() == Phase::kEntryDelay);
+}
+
+// Smoke sounds also when the alarm has used up its repeats.
+static void test_smoke_after_the_repeats() {
+  Panel p(quick(), house(), "1234");
+  p.arm(Mode::kAway, false, 0); p.tick(11000);
+  std::uint64_t now = 12000;
+  p.set_zone("window", ZoneState::kTriggered, now);
+  for (int i = 0; i < 3; ++i) {                                     // three repeats of the same window
+    now += 61000; p.tick(now);
+    p.set_zone("window", ZoneState::kNormal, now + 1000);
+    p.set_zone("window", ZoneState::kTriggered, now + 2000);
+    now += 2000;
+    CHECK(p.siren());
+  }
+  now += 61000; p.tick(now);
+  CHECK(!p.siren());
+  p.set_zone("window", ZoneState::kNormal, now + 1000);
+  p.set_zone("window", ZoneState::kTriggered, now + 2000);
+  CHECK(!p.siren());                                                // a burglar zone stays held to the limit
+  std::size_t before = 0;
+  for (const Event& e : p.events()) if (e.kind == EventKind::kAlarm) ++before;
+  p.set_zone("smoke", ZoneState::kTriggered, now + 3000);
+  CHECK(p.siren() && p.siren_fire());
+  std::size_t after = 0;
+  for (const Event& e : p.events()) if (e.kind == EventKind::kAlarm) ++after;
+  CHECK(after == before + 1);
+}
+
 // ---- a long alarm, an alarm with the system disarmed and a lockout across a restart ------------------------------------------------------------
 
 static void test_resound_and_restore_more() {
@@ -571,6 +616,8 @@ int main() {
   test_restart_and_tamper();
   test_random_power_cuts();
   test_resound_and_restore_more();
+  test_older_clock_reading();
+  test_smoke_after_the_repeats();
   test_random();
   std::printf("%d checks, %d failures\n", checks, failures);
   return failures == 0 ? 0 : 1;

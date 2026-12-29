@@ -193,9 +193,9 @@ class Panel {
 
   // Time passes: the exit and entry delays run out, the siren times out, a lockout ends.
   void tick(std::uint64_t now_ms) {
-    if (phase_ == Phase::kExitDelay && now_ms - phase_since_ms_ >= static_cast<std::uint64_t>(exit_delay_s()) * 1000ULL) finish_exit(now_ms);
-    if (phase_ == Phase::kEntryDelay && now_ms - phase_since_ms_ >= static_cast<std::uint64_t>(entry_delay_s()) * 1000ULL) raise(now_ms, entry_zone_, false);
-    if (phase_ == Phase::kAlarm && siren_on_ && now_ms - alarm_since_ms_ >= static_cast<std::uint64_t>(timing_.siren_max_s) * 1000ULL) { siren_on_ = false; note(now_ms, EventKind::kSirenTimedOut, ""); }
+    if (phase_ == Phase::kExitDelay && elapsed_ms(now_ms, phase_since_ms_) >= static_cast<std::uint64_t>(exit_delay_s()) * 1000ULL) finish_exit(now_ms);
+    if (phase_ == Phase::kEntryDelay && elapsed_ms(now_ms, phase_since_ms_) >= static_cast<std::uint64_t>(entry_delay_s()) * 1000ULL) raise(now_ms, entry_zone_, false);
+    if (phase_ == Phase::kAlarm && siren_on_ && elapsed_ms(now_ms, alarm_since_ms_) >= static_cast<std::uint64_t>(timing_.siren_max_s) * 1000ULL) { siren_on_ = false; note(now_ms, EventKind::kSirenTimedOut, ""); }
     if (locked_until_ms_ != 0 && now_ms >= locked_until_ms_) { locked_until_ms_ = 0; }
   }
 
@@ -271,6 +271,9 @@ class Panel {
     return true;
   }
 
+  // Time since `since_ms`; 0 when the caller's clock reading is older than it (never a huge number that ends every delay).
+  static std::uint64_t elapsed_ms(std::uint64_t now_ms, std::uint64_t since_ms) { return now_ms > since_ms ? now_ms - since_ms : 0; }
+
   std::uint32_t exit_delay_s() const { return has_profile_ && profile_.exit_delay_s >= 0 ? static_cast<std::uint32_t>(profile_.exit_delay_s) : timing_.exit_delay_s; }
   std::uint32_t entry_delay_s() const { return has_profile_ && profile_.entry_delay_s >= 0 ? static_cast<std::uint32_t>(profile_.entry_delay_s) : timing_.entry_delay_s; }
   // An intrusion sounds the siren unless the profile says otherwise; smoke, panic and tamper (`forced`) always do.
@@ -330,10 +333,13 @@ class Panel {
     const bool sounds = siren_allowed(forced);
     if (phase_ == Phase::kAlarm) {
       // The alarm is latched, but a zone that has not sounded yet (or any trigger once the siren has timed out) is news: the siren sounds again, at most kMaxResounds times, and it is noted.
+      // Smoke, panic and tamper (`forced`) are not held to that number when they are a new zone or the siren is quiet: they always sound.
       // (A silent profile has no siren to sound again: only a zone that has not alarmed yet is news, and a siren that is already sounding is never silenced by it.)
       const bool fresh = !zone.empty() && std::find(alarmed_.begin(), alarmed_.end(), zone) == alarmed_.end();
-      if ((!fresh && (siren_on_ || !sounds)) || resounds_ >= kMaxResounds) return;
-      ++resounds_;
+      if (!fresh && (siren_on_ || !sounds)) return;
+      const bool always = forced && (fresh || !siren_on_);
+      if (resounds_ >= kMaxResounds && !always) return;
+      if (resounds_ < kMaxResounds) ++resounds_;
       if (fresh) alarmed_.push_back(zone);
       alarm_since_ms_ = now_ms;
       siren_on_ = siren_on_ || sounds;
