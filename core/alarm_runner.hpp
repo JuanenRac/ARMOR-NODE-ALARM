@@ -241,7 +241,7 @@ class Runner {
       if (!view.enabled || !view.zigbee) continue;
       const std::size_t slot = static_cast<std::size_t>(&view - views_.data());
       const std::uint64_t last = view.has_reading ? view.heard_ms : listening_since_ms_;
-      const bool quiet = now_ms - last > limit;
+      const bool quiet = now_ms > last && now_ms - last > limit;   // heard after the caller read its clock: not quiet
       if (quiet == view.silent) { if (quiet && !left_out_[slot] && panel_.phase() != Phase::kDisarmed && view.state != ZoneState::kTamper) { view.state = ZoneState::kTamper; panel_.set_zone(view.id, ZoneState::kTamper, now_ms); } continue; }
       view.silent = quiet;
       if (quiet && !left_out_[slot] && panel_.phase() != Phase::kDisarmed) { view.state = ZoneState::kTamper; panel_.set_zone(view.id, ZoneState::kTamper, now_ms); }

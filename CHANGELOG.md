@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The siren no longer goes quiet, and the delays are not skipped, because of a clock reading taken before waiting:** an alarm raised by another task in those milliseconds ended its siren at once, and an exit or entry delay just started ran out.
+- **Smoke, panic and tamper always sound,** also when the alarm has already used up its three repeats.
+
 ### Changed
 
 - **Sample data:** the tests and examples use invented names and addresses.
@@ -14,6 +19,7 @@ All notable changes to this project are documented here.
 ### Changed
 
 - **The pictures of the web panel are taken again:** they showed an earlier version of the panel; they are the real panel over made-up data.
+
 
 ## [0.6.8] - Pause refusal and calendar tests, larger firmware slots
 ### Changed

@@ -267,7 +267,6 @@ void alarm_task(void*) {
       if (g_host && g_host->ready() && g_zigbee_siren_told) { g_host->siren(false, g_settings.panel.timing.siren_max_s, false); g_zigbee_siren_told = false; }
       continue;
     }
-    const std::uint64_t now = now_ms();
     std::array<double, config::kZoneCount> millivolts{};
     std::array<bool, config::kZoneCount> read{};
     double siren_mv = 0;
@@ -297,8 +296,11 @@ void alarm_task(void*) {
       }
     }
     alarm::Writes writes;
+    std::uint64_t now = 0;
     {
     std::lock_guard<std::mutex> guard(g_lock);
+    // Taken with the lock held: another task may have armed or raised something while this one read the converter and waited, and a time older than that would end its delays at once.
+    now = now_ms();
     g_sup->runner().set_epoch(wall_epoch());
     for (std::size_t i = 0; i < config::kZoneCount; ++i) {
       if (read[i]) g_sup->runner().feed(i, millivolts[i], now);
