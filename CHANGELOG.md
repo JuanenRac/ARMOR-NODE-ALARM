@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **New screenshots:** the pictures of the README and of the guides were taken again from the current version, on made-up sample data.
 - Docs: the firmware and safety pages say that the firmware boots on a real board.
 - **What has been proven on real hardware:** the manifest says bench evidence: the node boots on a real board; nothing wired to it has been tried.
 
