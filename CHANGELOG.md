@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+
+- Erasing the key of the orders, switching off the board checks of a firmware, offering the panel with less HTTPS and changing the networks that may use it now need HTTPS and the password again, like the other protections.
 - **The siren no longer goes quiet, and the delays are not skipped, because of a clock reading taken before waiting:** an alarm raised by another task in those milliseconds ended its siren at once, and an exit or entry delay just started ran out.
 - **Smoke, panic and tamper always sound,** also when the alarm has already used up its three repeats.
 
