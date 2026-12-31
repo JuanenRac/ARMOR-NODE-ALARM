@@ -4,10 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.6.9] - Siren timing fixes and protected settings
+
 ### Fixed
 
 - Changing the address or the port of the MQTT broker (or adding a backup broker) now needs HTTPS and the password again, so that a stolen session cannot hand the node to another broker; setting the first broker of a new node does not.
-
 - Erasing the key of the orders, switching off the board checks of a firmware, offering the panel with less HTTPS and changing the networks that may use it now need HTTPS and the password again, like the other protections.
 - **The siren no longer goes quiet, and the delays are not skipped, because of a clock reading taken before waiting:** an alarm raised by another task in those milliseconds ended its siren at once, and an exit or entry delay just started ran out.
 - **Smoke, panic and tamper always sound,** also when the alarm has already used up its three repeats.
@@ -19,11 +20,7 @@ All notable changes to this project are documented here.
 - **New screenshots:** the pictures of the README and of the guides were taken again from the current version, on made-up sample data.
 - Docs: the firmware and safety pages say that the firmware boots on a real board.
 - **What has been proven on real hardware:** the manifest says bench evidence: the node boots on a real board; nothing wired to it has been tried.
-
-### Changed
-
 - **The pictures of the web panel are taken again:** they showed an earlier version of the panel; they are the real panel over made-up data.
-
 
 ## [0.6.8] - Pause refusal and calendar tests, larger firmware slots
 ### Changed
