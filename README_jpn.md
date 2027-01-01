@@ -28,7 +28,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-00599c.svg" alt="Language">
   <img src="https://img.shields.io/badge/Zones-wired%20%2B%20Zigbee-ffb020.svg" alt="Zones">
   <img src="https://img.shields.io/badge/Checks-489%2C145-2ea44f.svg" alt="Checks">
-  <img src="https://img.shields.io/badge/Tests-38%20host%20programs-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-42%20host%20programs-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.6.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-functional-00E5FF.svg" alt="Maturity">
 </p>
@@ -47,7 +47,7 @@ GPL-3.0-or-later - see LICENSE
 | 成熟度 | 機能する |
 | 役割 | ESP32-S3 用アラームパネルのフィールドノード（ファミリー：Field Nodes、親：ARMOR-COMMON） |
 | 技術 | C++17, ESP-IDF 5.5.5, ESP32-S3 |
-| テスト | ホスト用プログラム 38 本と Python 検査 7 個（`ctest`） |
+| テスト | ホスト用プログラム 42 本と Python 検査 8 個（`ctest`） |
 | 入力 | 最大 8 本の配線ループ、Zigbee センサー（IAS Zone）とサイレン（IAS WD）、ボタン 4 個 |
 | 動作環境 | ベース基板付きの ESP32-S3 基板（Ethernet または Wi-Fi）、ホストテストは任意のコンピューター |
 | 実機での確認 | ノードは実際の基板で起動。ゾーン、サイレン、Zigbee コーディネーターは未接続 |
@@ -64,7 +64,7 @@ GPL-3.0-or-later - see LICENSE
 | 領域 | 状態 | ここでの意味 |
 |---|---|---|
 | ソフトウェア | 🟢 | ファームウェアは ESP-IDF 5.5.5 コンテナで両方のボード（Wi-Fi とイーサネット）向けにビルドできます。 |
-| テスト | 🟢 | 38 のホストプログラムで すべてのチェックが通ります（`ctest`）：ゾーン、ADC で読む有線ループ、警戒・遅延・サイレン・PIN の規則、設定、メッセージ。 |
+| テスト | 🟢 | 42 のホストプログラムで すべてのチェックが通ります（`ctest`）：ゾーン、ADC で読む有線ループ、警戒・遅延・サイレン・PIN の規則、設定、メッセージ。 |
 | プロトコルとデータ | 🟠 | ノード自身のコーディネーター（ローカルまたはネットワーク上）との Zigbee のやり取りは、模擬のコーディネーターに対してのみテストしています。本物のコーディネーターやセンサーとはまだ接続していません。 |
 | インターフェース | 🟡 | Web パネルは実ブラウザーで模擬ノードに対して試しており、ボード上では試していません。 |
 | ハードウェア | 🟠 | ノードは実際の基板で起動します。ゾーンの配線はなく、サイレンも Zigbee コーディネーターも未接続で、実際の設置環境では何も動作させていません。 |
@@ -210,7 +210,7 @@ cmake -S tests -B build/host && cmake --build build/host && ctest --test-dir bui
 python -I tools/armor_ci_validate.py
 ```
 
-ホスト用テストプログラム 38 個と Python の検査 7 個を `ctest` で実行します。ホストのプログラムは `-Werror` でビルドします。
+ホスト用テストプログラム 42 個と Python の検査 8 個を `ctest` で実行します。ホストのプログラムは `-Werror` でビルドします。
 
 Python の検査：8 言語のパネル文言、タスク、保存パス、ロック下の Bluetooth セッション、パネルが呼ぶルート（ノードによっては HTTP コードやフォントのグリフも）
 
