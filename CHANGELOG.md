@@ -6,6 +6,11 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- A settings answer too long for Bluetooth is now answered with `too_long` instead of nothing.
+- A restart ordered while it has to wait is looked at again before it happens, and is reported as rejected when it is no longer wanted.
+- The footer of the panel stays on narrow screens.
+- New HTTPS connections are closed while memory is low, as the other listeners already did.
+- A new image is confirmed only after the panel answers and the node has an address, by the rule the host tests check.
 - **A Zigbee sensor that went silent while the house was armed no longer keeps it from being armed again:** once disarmed its zone says "trouble" (not "tamper"), so a forced arming can leave it out.
 - A sensor left out of a forced arming stays left out after a restart, so the siren no longer sounds on its own some minutes after a power cut; the zone shows as left out and the event is recorded.
 - A Zigbee sensor that has not been heard since the start, or has gone silent, is no longer reported as normal: its zone says "trouble" and arming is refused unless forced.
