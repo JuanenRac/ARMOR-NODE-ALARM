@@ -135,6 +135,7 @@ class Runner {
       view.has_reading = true;
       view.heard_ms = now_ms;
       view.silent = false;
+      silence_tamper_[slot] = false;
       view.state = state;
       note_walk(slot, state, now_ms);
       view.battery_low = battery_low;
@@ -149,6 +150,9 @@ class Runner {
     supervise_zigbee(now_ms);
     for (ZoneView& view : views_) if (view.enabled) view.bypassed = panel_.bypassed(view.id);
   }
+
+  // Whether the node's work is on. Paused or in standby nothing is read and no siren sounds, so an arming would be a promise the node cannot keep: it is refused ("paused").
+  void set_working(bool working) { working_ = working; }
 
   // From the panel's own page: arming needs no PIN, disarming does. (The panel's page arms without a profile; the server's command may carry one.)
   Refusal arm(Mode mode, bool force, std::uint64_t now_ms) { return arm_checked(mode, force, now_ms, nullptr); }
@@ -221,6 +225,8 @@ class Runner {
   bool restore(const Panel::Saved& saved, std::uint64_t now_ms, const ArmProfile* profile = nullptr) {
     const bool armed = panel_.restore(saved, now_ms, profile);
     for (ZoneView& view : views_) if (view.enabled) view.bypassed = panel_.bypassed(view.id);
+    // A Zigbee sensor that was left out stays left out after a restart: still silent, it must not be taken for sabotage.
+    if (armed) for (std::size_t i = 0; i < views_.size(); ++i) left_out_[i] = views_[i].enabled && views_[i].zigbee && views_[i].bypassed;
     return armed;
   }
 
@@ -242,9 +248,8 @@ class Runner {
       const std::size_t slot = static_cast<std::size_t>(&view - views_.data());
       const std::uint64_t last = view.has_reading ? view.heard_ms : listening_since_ms_;
       const bool quiet = now_ms > last && now_ms - last > limit;   // heard after the caller read its clock: not quiet
-      if (quiet == view.silent) { if (quiet && !left_out_[slot] && panel_.phase() != Phase::kDisarmed && view.state != ZoneState::kTamper) { view.state = ZoneState::kTamper; panel_.set_zone(view.id, ZoneState::kTamper, now_ms); } continue; }
       view.silent = quiet;
-      if (quiet && !left_out_[slot] && panel_.phase() != Phase::kDisarmed) { view.state = ZoneState::kTamper; panel_.set_zone(view.id, ZoneState::kTamper, now_ms); }
+      if (quiet) judge_silent(slot, now_ms);
     }
   }
 
@@ -275,6 +280,8 @@ class Runner {
   bool siren() const { return panel_.siren(); }
   bool siren_fire() const { return panel_.siren_fire(); }
   std::uint32_t siren_seconds_left(std::uint64_t now_ms) const { return panel_.siren_seconds_left(now_ms); }
+  // Goes up every time the alarm starts the siren (or starts its time again): a siren on the radio has to be told again.
+  std::uint32_t siren_generation() const { return panel_.siren_generation(); }
   const Panel& panel() const { return panel_; }
   const std::array<ZoneView, config::kZoneCount>& zones() const { return views_; }
 
@@ -318,8 +325,15 @@ class Runner {
 
   std::string state_json(std::uint64_t timestamp_ms, std::uint64_t now_ms) const {
     std::vector<ZoneReport> reports;
-    for (const ZoneView& view : views_) if (view.enabled) reports.push_back({view.id, view.name, view.kind, view.state, view.bypassed});
-    return alarm::state_json(settings_.node_id, timestamp_ms, now_ms, panel_, panel_.locked_out(now_ms), settings_.server.commands, reports, siren_loop_.report());
+    std::vector<std::string> unread_zones;
+    for (const ZoneView& view : views_) {
+      if (!view.enabled) continue;
+      // "normal" is not said of a sensor nothing is known of: the zone is in trouble until it is heard
+      const bool unknown = unread(view) && view.state == ZoneState::kNormal;
+      if (unread(view)) unread_zones.push_back(view.id);
+      reports.push_back({view.id, view.name, view.kind, unknown ? ZoneState::kTrouble : view.state, view.bypassed});
+    }
+    return alarm::state_json(settings_.node_id, timestamp_ms, now_ms, panel_, panel_.locked_out(now_ms), settings_.server.commands, reports, siren_loop_.report(), unread_zones);
   }
 
   std::string result_json(std::uint64_t timestamp_ms, const Reply& reply) const { return alarm::result_json(settings_.node_id, timestamp_ms, reply.command, reply.refusal, panel_.phase()); }
@@ -335,14 +349,36 @@ class Runner {
   std::uint64_t listening_since_ms_ = 0;
   std::array<bool, config::kZoneCount> left_out_{};   // Zigbee sensors that were silent when a forced arming left them out
 
-  // Arming looks at the Zigbee sensors that have gone silent as it looks at an open zone: without `force` it is refused ("zones_open"), with it they are left out until the system is
-  // disarmed (a silent sensor that were let through would raise the alarm on the next turn, in the middle of the exit delay).
+  std::array<bool, config::kZoneCount> silence_tamper_{};   // the zones whose "tamper" is only the silence of their sensor: a disarm takes it back
+  bool working_ = true;
+
+  // What the silence of a sensor makes of its zone. While the system guards it is sabotage. Disarmed (or for a sensor left out) it is a zone that cannot be read, so that it can be left
+  // out of the next arming: a "tamper" can never be left out, and a dead battery would keep the house from being armed for ever. A smoke or panic zone is never left out, so it is not put
+  // in trouble either (arm_checked looks at its silence itself). A tamper the sensor itself reported stays.
+  void judge_silent(std::size_t slot, std::uint64_t now_ms) {
+    ZoneView& view = views_[slot];
+    const bool guarded = panel_.phase() != Phase::kDisarmed && !left_out_[slot];
+    if (!guarded && view.state == ZoneState::kTamper && !silence_tamper_[slot]) return;
+    const ZoneState wanted = guarded ? ZoneState::kTamper : view.kind == ZoneKind::kAlways ? ZoneState::kNormal : ZoneState::kTrouble;
+    if (view.state == wanted) return;
+    silence_tamper_[slot] = guarded;
+    view.state = wanted;
+    panel_.set_zone(view.id, wanted, now_ms);
+  }
+
+  // A Zigbee zone nothing is known of: its sensor went silent or has not been heard since the start.
+  static bool unread(const ZoneView& view) { return view.enabled && view.zigbee && (view.silent || !view.has_reading); }
+
+  // Arming looks at the Zigbee sensors that have gone silent, or have never been heard, as it looks at an open zone: without `force` it is refused ("zones_open"). With it the silent ones
+  // are left out until the system is disarmed (a silent sensor that were let through would raise the alarm on the next turn, in the middle of the exit delay); one that has only not been
+  // heard yet stays guarded and counts as soon as it speaks.
   Refusal arm_checked(Mode mode, bool force, std::uint64_t now_ms, const ArmProfile* profile) {
-    bool any_silent = false;
-    if (panel_.phase() == Phase::kDisarmed && mode != Mode::kDisarmed) for (const ZoneView& view : views_) any_silent = any_silent || (view.enabled && view.zigbee && view.silent);
+    if (!working_ && panel_.phase() == Phase::kDisarmed) return Refusal::kPaused;
+    bool any_unread = false;
+    if (panel_.phase() == Phase::kDisarmed && mode != Mode::kDisarmed) for (const ZoneView& view : views_) any_unread = any_unread || unread(view);
     // a siren that is cut stops an arming without `force` only when the settings say so (siren_loop.block_arming); it is reported in the state message either way
     if (settings_.siren_loop.block_arming && siren_loop_.fault() && panel_.phase() == Phase::kDisarmed && mode != Mode::kDisarmed && !force) return Refusal::kZonesOpen;
-    if (any_silent && !force) return Refusal::kZonesOpen;
+    if (any_unread && !force) return Refusal::kZonesOpen;
     const Refusal result = panel_.arm(mode, force, now_ms, profile);
     if (result == Refusal::kNone) walk_.stop();
     if (result == Refusal::kNone) for (std::size_t i = 0; i < views_.size(); ++i) left_out_[i] = views_[i].enabled && views_[i].zigbee && views_[i].silent;

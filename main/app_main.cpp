@@ -136,7 +136,11 @@ extern "C" void app_main() {
   armor::store::init();
   ESP_ERROR_CHECK(esp_event_loop_create_default());
   const armor::config::Settings settings = armor::store::settings();
-  const bool setup = armor::store::users_empty();
+  // Users that are stored but cannot be read are not a new node: it keeps guarding with the settings it has (the panel still asks for the set-up code to create an administrator again).
+  std::string stored_users;
+  const bool users_damaged = armor::store::users_empty() && armor::store::blob_read("users", stored_users) && !stored_users.empty();
+  const bool setup = armor::store::users_empty() && !users_damaged;
+  if (users_damaged) ESP_LOGE(kTag, "the stored users cannot be read: the alarm keeps working; create an administrator again from the panel with the set-up code");
   armor::image_board::keep();   // the mark of the board this image was built for (what an upload of a firmware is checked against) stays in the image
   ESP_LOGI(kTag, "A.R.M.O.R. alarm node %s, firmware %s, MAC tail %s%s", settings.node_id.c_str(), esp_app_get_description()->version, armor::store::mac_tail().c_str(), setup ? ", NOT SET UP YET" : "");
   if (armor::store::settings_are_stored()) {
@@ -164,7 +168,7 @@ extern "C" void app_main() {
   }
   // The relays first (every one starts open), then the alarm that drives the siren through one of them. A node in setup guards nothing yet.
   if (!setup) {
-    armor::relay_outputs::start(settings, settings.node_id);   // every relay starts open
+    armor::relay_outputs::start(settings, settings.node_id, settings.server.command_key);   // every relay starts open
   }
   if (!setup) armor::manager::start(settings, [](const std::string& topic, const std::string& payload) { armor::mqtt_link::publish(topic, payload); });
 

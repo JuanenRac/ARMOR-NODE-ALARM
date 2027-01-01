@@ -328,7 +328,8 @@ static void test_runner() {
   node.feed(0, 1800, now);                                               // a reading of a pin for a Zigbee zone means nothing
   CHECK(!node.zones()[0].has_reading && node.zones()[0].state == alarm::ZoneState::kNormal);
   for (int i = 0; i < 20; ++i) { node.feed(1, 800, now); now += 100; node.tick(now); }
-  CHECK(node.arm(alarm::Mode::kAway, false, now) == alarm::Refusal::kNone);
+  CHECK(node.arm(alarm::Mode::kAway, false, now) == alarm::Refusal::kZonesOpen);   // a Zigbee sensor never heard of is not counted as closed
+  CHECK(node.arm(alarm::Mode::kAway, true, now) == alarm::Refusal::kNone);
   for (int i = 0; i < 60; ++i) { node.feed(1, 800, now); now += 100; node.tick(now); }
   CHECK(node.panel().phase() == alarm::Phase::kArmed);
   node.feed_zigbee("front-door", alarm::ZoneState::kTriggered, true, now);
@@ -448,7 +449,8 @@ static void test_silent_sensor() {
   // a sensor never heard is judged from the moment the node began to listen, and armed it is a tamper
   alarm::Runner mute(s);
   mute.radio_held(true, 0);
-  CHECK(mute.arm(alarm::Mode::kAway, false, 0) == alarm::Refusal::kNone);
+  CHECK(mute.arm(alarm::Mode::kAway, false, 0) == alarm::Refusal::kZonesOpen);   // nothing is known of it yet
+  CHECK(mute.arm(alarm::Mode::kAway, true, 0) == alarm::Refusal::kNone);
   mute.tick(2000);
   CHECK(mute.panel().phase() == alarm::Phase::kArmed && !mute.zones()[0].silent);
   mute.tick(11 * 60 * 1000);

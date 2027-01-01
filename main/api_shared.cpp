@@ -258,6 +258,11 @@ PutResult put_config(std::string_view document, config::Problems& problems, bool
   if (!before || !after) return PutResult::kStorage;
   problems.clear();
   if (!config::load(document, *before, *after, problems)) return PutResult::kInvalid;
+  // Checked here, where the panel's page, Bluetooth and the serial set-up all end.
+  if (manager::guarding() && config::touches_the_alarm(*before, *after)) {   // refused like an invalid document, with the one problem "armed"
+    problems.push_back({"", "armed"});
+    return PutResult::kInvalid;
+  }
   if (!store::save_settings(*after)) return PutResult::kStorage;
   restart_required = needs_restart(*before, *after);
   if (before->time.zone != after->time.zone) clocksync::set_zone(after->time.zone);

@@ -141,10 +141,11 @@ inline Frame zdo_startup_from_app(std::uint16_t delay_ms) { std::vector<std::uin
 // ZDO_NWK_ADDR_REQ: which short address does this long (IEEE) address have now? The answer is an AREQ, ZDO_NWK_ADDR_RSP.
 inline Frame zdo_nwk_addr_req(std::uint64_t ieee) { std::vector<std::uint8_t> d; put64(d, ieee); d.push_back(0); d.push_back(0); return sreq(sub::kZdo, 0x00, std::move(d)); }
 // AF_DATA_REQUEST: send `payload` (a ZCL frame) from endpoint `src_endpoint` to a device.
-inline Frame af_data_request(std::uint16_t destination, std::uint8_t dst_endpoint, std::uint8_t src_endpoint, std::uint16_t cluster, std::uint8_t transaction, const std::vector<std::uint8_t>& payload) {
+constexpr std::uint8_t kAfAckRequest = 0x10;   // ask the device itself to acknowledge: AF_DATA_CONFIRM then says whether it arrived
+inline Frame af_data_request(std::uint16_t destination, std::uint8_t dst_endpoint, std::uint8_t src_endpoint, std::uint16_t cluster, std::uint8_t transaction, const std::vector<std::uint8_t>& payload, std::uint8_t options = 0) {
   std::vector<std::uint8_t> d;
   put16(d, destination); d.push_back(dst_endpoint); d.push_back(src_endpoint); put16(d, cluster);
-  d.push_back(transaction); d.push_back(0); d.push_back(30);   // options (none), radius
+  d.push_back(transaction); d.push_back(options); d.push_back(30);   // options, radius
   d.push_back(static_cast<std::uint8_t>(payload.size()));
   d.insert(d.end(), payload.begin(), payload.end());
   return sreq(sub::kAf, 0x01, std::move(d));

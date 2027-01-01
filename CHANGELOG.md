@@ -4,6 +4,23 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A Zigbee sensor that went silent while the house was armed no longer keeps it from being armed again:** once disarmed its zone says "trouble" (not "tamper"), so a forced arming can leave it out.
+- A sensor left out of a forced arming stays left out after a restart, so the siren no longer sounds on its own some minutes after a power cut; the zone shows as left out and the event is recorded.
+- A Zigbee sensor that has not been heard since the start, or has gone silent, is no longer reported as normal: its zone says "trouble" and arming is refused unless forced.
+- Arming while the node is paused or in standby is refused ("paused") instead of being accepted while nothing is watched.
+- While the alarm is armed or ringing, a save that changes the zones, the PIN, the panel, the relays, the siren, the radio or the server options is refused ("armed").
+- Adding, changing or removing a user now needs HTTPS and the password again, like the other protected requests.
+- A command to a Zigbee siren is acknowledged and sent again when it does not arrive, and the siren is told again when the alarm starts over or turns from burglary into fire.
+- A list of users that cannot be read no longer leaves the node as a new one with the alarm off: it keeps guarding, and an administrator is created again with the set-up code.
+- The help of the button that downloads the settings now says that the passwords of the networks are in the file.
+- After one relay of an interlocked pair opens, the other one now waits a dead time before it may close (`interlock_dead_ms`, 500 ms by default; it does not replace a mechanical interlock).
+
+### Added
+
+- `remote.require_sig` (off by default): the relays then take only orders of the broker signed with the node's command key. The server does not sign relay orders yet.
+
 ## [0.6.9] - Siren timing fixes and protected settings
 
 ### Fixed

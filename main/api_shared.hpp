@@ -20,6 +20,7 @@ std::string config_get_json();      // {"config":{...},"channel_auto":n,"firmwar
 std::string config_export_json(bool order_key);
 std::string problems_json(const config::Problems& problems);   // [{"path":..,"code":..}]
 
+// kArmed: refused because the alarm is armed or ringing and the document changes what keeps the house (config::touches_the_alarm).
 enum class PutResult { kSaved, kInvalid, kStorage };
 // Applies a (partial) settings document on top of the stored one: checked in full, and stored only when nothing is wrong.
 PutResult put_config(std::string_view document, config::Problems& problems, bool& restart_required);

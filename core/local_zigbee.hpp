@@ -47,7 +47,7 @@ class LocalZigbee {
   static constexpr std::uint8_t kStateCoordinator = 9;   // ZDO_STATE_CHANGE_IND, or the device state of UTIL_GET_DEVICE_INFO: the device is up as the network's coordinator
   static constexpr std::size_t kDeviceStateOffset = 12;   // in the answer to UTIL_GET_DEVICE_INFO: status (1), long address (8), short address (2), device type (1), then the state
   static constexpr int kTries = 5;
-  static constexpr std::uint64_t kStepMs = 3000, kRetryAfterFailureMs = 30'000, kLookupEveryMs = 10'000;
+  static constexpr std::uint64_t kStepMs = 3000, kRetryAfterFailureMs = 30'000, kLookupEveryMs = 10'000, kConfirmMs = 2000;
 
   LocalZigbee(std::vector<SensorConfig> sensors, std::vector<SirenConfig> sirens) {
     for (const SensorConfig& s : sensors) sensors_.push_back(SensorDevice{s, Device{s.ieee, 0}, 0, false});
@@ -83,7 +83,7 @@ class LocalZigbee {
       case State::kFailed:
         if (now_ms - step_at_ms_ >= kRetryAfterFailureMs) begin(now_ms);
         return;
-      case State::kReady: lookups(now_ms); return;
+      case State::kReady: lookups(now_ms); repeat_warnings(now_ms); return;
       default:
         if (now_ms - step_at_ms_ >= kStepMs) {
           if (++tries_ >= kTries) { state_ = State::kFailed; step_at_ms_ = now_ms; ++failures_; return; }
@@ -104,9 +104,10 @@ class LocalZigbee {
     siren_mode_ = mode;
     siren_until_ms_ = on && seconds != 0 ? last_now_ms_ + static_cast<std::uint64_t>(seconds) * 1000ULL : 0;
     std::size_t told = 0;
-    for (const SirenDevice& s : sirens_) {
+    for (SirenDevice& s : sirens_) {
       if (s.short_address == 0) continue;
-      send_warning(s.short_address, on, seconds);
+      s.tries = 0;
+      send_warning(s, on, seconds);
       ++told;
     }
     return told;
@@ -115,13 +116,15 @@ class LocalZigbee {
   // For the panel's page: how the conversation goes.
   std::uint32_t failures() const { return failures_; }
   std::uint32_t reports() const { return reports_; }
+  std::uint32_t unconfirmed_warnings() const { return unconfirmed_; }   // warnings a siren never acknowledged
   std::uint32_t dropped_frames() const { return parser_.dropped(); }
   std::size_t known_sensors() const { std::size_t n = 0; for (const SensorDevice& s : sensors_) if (s.device.short_address != 0) ++n; return n; }
 
  private:
   struct Device { std::uint64_t ieee = 0; std::uint16_t short_address = 0; };
   struct SensorDevice { SensorConfig config; Device device; std::uint64_t asked_at_ms = 0; bool asked = false; };
-  struct SirenDevice { std::uint64_t ieee = 0; std::uint16_t short_address = 0; std::uint64_t asked_at_ms = 0; bool asked = false; };
+  // `pending`: the last warning sent to it has not been confirmed yet; `transaction` names it, `tries` counts how often it went out.
+  struct SirenDevice { std::uint64_t ieee = 0; std::uint16_t short_address = 0; std::uint64_t asked_at_ms = 0; bool asked = false; bool pending = false; bool on = false; std::uint8_t transaction = 0; int tries = 0; std::uint64_t sent_at_ms = 0; };
 
   // What waits to be sent is bounded: a bridge that does not write must not make the node run out of memory (the oldest bytes of a queue that long are no use any more).
   void queue(const znp::Frame& frame) {
@@ -156,6 +159,10 @@ class LocalZigbee {
       return;
     }
     if (frame.type != znp::Type::kAreq) return;
+    if (frame.is(znp::Type::kAreq, znp::sub::kAf, 0x80) && frame.data.size() >= 3) {   // AF_DATA_CONFIRM: status, endpoint, transaction
+      if (frame.data[0] == 0) for (SirenDevice& s : sirens_) if (s.pending && s.transaction == frame.data[2]) s.pending = false;
+      return;
+    }
     if (frame.is(znp::Type::kAreq, znp::sub::kZdo, 0xC0) && !frame.data.empty()) {   // ZDO_STATE_CHANGE_IND
       if (frame.data[0] == kStateCoordinator && state_ != State::kIdle && state_ != State::kReady && state_ != State::kPing && state_ != State::kRegister) { state_ = State::kReady; step_at_ms_ = now_ms; }
       return;
@@ -165,10 +172,30 @@ class LocalZigbee {
     if (const std::optional<Incoming> in = incoming_message(frame)) { incoming(*in); return; }
   }
 
-  void send_warning(std::uint16_t short_address, bool on, std::uint16_t seconds) {
+  void send_warning(SirenDevice& siren, bool on, std::uint16_t seconds) {
     const std::uint8_t sequence = ++sequence_;
     const std::vector<std::uint8_t> zcl = start_warning(sequence, on ? siren_mode_ : WarningMode::kStop, SirenLevel::kVeryHigh, on, seconds);
-    queue(znp::af_data_request(short_address, 1, kEndpoint, kClusterIasWd, sequence, zcl));
+    queue(znp::af_data_request(siren.short_address, 1, kEndpoint, kClusterIasWd, sequence, zcl, znp::kAfAckRequest));
+    siren.pending = true;
+    siren.on = on;
+    siren.transaction = sequence;
+    siren.sent_at_ms = last_now_ms_;
+    ++siren.tries;
+    if (siren.tries > kTries) siren.tries = 1;
+  }
+
+  // A warning nobody confirmed is sent again, with the time that is left of it, up to kTries times in all.
+  void repeat_warnings(std::uint64_t now_ms) {
+    for (SirenDevice& s : sirens_) {
+      if (!s.pending || s.short_address == 0 || now_ms < s.sent_at_ms + kConfirmMs) continue;
+      if (s.tries >= kTries) { s.pending = false; ++unconfirmed_; continue; }
+      std::uint16_t seconds = 0;
+      if (s.on && siren_until_ms_ != 0) {
+        if (now_ms >= siren_until_ms_) { s.pending = false; continue; }   // the warning is over
+        seconds = static_cast<std::uint16_t>((siren_until_ms_ - now_ms + 999) / 1000);
+      }
+      send_warning(s, s.on, seconds);
+    }
   }
 
   void learn(std::uint16_t short_address, std::uint64_t ieee) {
@@ -178,10 +205,11 @@ class LocalZigbee {
       const bool was_unknown = s.short_address == 0;
       s.short_address = short_address;
       if (!was_unknown || !siren_wanted_) continue;
-      if (siren_until_ms_ == 0) { send_warning(short_address, true, 0); continue; }   // no end time: sound until it is stopped
+      s.tries = 0;
+      if (siren_until_ms_ == 0) { send_warning(s, true, 0); continue; }   // no end time: sound until it is stopped
       if (last_now_ms_ >= siren_until_ms_) { siren_wanted_ = false; continue; }      // the warning ended while the siren was away
       const std::uint64_t left_ms = siren_until_ms_ - last_now_ms_;
-      send_warning(short_address, true, static_cast<std::uint16_t>((left_ms + 999) / 1000));   // what is left, rounded up to whole seconds
+      send_warning(s, true, static_cast<std::uint16_t>((left_ms + 999) / 1000));   // what is left, rounded up to whole seconds
     }
   }
 
@@ -230,7 +258,7 @@ class LocalZigbee {
   bool siren_wanted_ = false;
   WarningMode siren_mode_ = WarningMode::kBurglar;
   std::uint64_t siren_until_ms_ = 0;   // 0: no end (or nothing wanted)
-  std::uint32_t failures_ = 0, reports_ = 0;
+  std::uint32_t failures_ = 0, reports_ = 0, unconfirmed_ = 0;
   znp::Parser parser_;
   std::vector<SensorDevice> sensors_;
   std::vector<SirenDevice> sirens_;

@@ -721,7 +721,8 @@ function remoteCard() {
     field("remoteHttp", "remote.http", { type: "checkbox", rerender: true }),
     S.cfg.remote.http ? [el("p", { class: "hint" }, t("remoteHttpHint")), tokenField()] : null,
     field("remoteRelays", "remote.relays", { type: "checkbox", rerender: true }),
-    S.cfg.remote.relays ? [field("remoteTimeout", "remote.link_timeout_s", { type: "number", min: 0, max: 86400, hint: t("remoteTimeoutHint") }), el("p", { class: "hint" }, t("remoteStudio", node))] : null);
+    S.cfg.remote.relays ? [field("remoteTimeout", "remote.link_timeout_s", { type: "number", min: 0, max: 86400, hint: t("remoteTimeoutHint") }), field("remoteRequireSig", "remote.require_sig", { type: "checkbox" }), el("p", { class: "hint" }, t("remoteRequireSigHint")), el("p", { class: "hint" }, t("remoteStudio", node))] : null,
+    field("interlockDead", "interlock_dead_ms", { type: "number", min: 0, max: 60000, hint: t("interlockDeadHint") }));
 }
 
 function ioPage() {

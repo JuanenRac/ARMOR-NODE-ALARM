@@ -537,6 +537,7 @@ esp_err_t put_config(httpd_req_t* r) {
       ESP_LOGI(kTag, "settings saved by \"%s\"", who.user.c_str());
       return send_ok(r, restart_required);
     case api::PutResult::kInvalid: {
+      if (problems.size() == 1 && problems.front().code == "armed") return send_error(r, 409, "armed");   // an armed or ringing alarm is disarmed first
       json::Writer w;
       w.begin_object().field("error", "invalid").key("problems").raw(api::problems_json(problems)).end_object();
       return send_json(r, 422, w.str());
@@ -606,6 +607,7 @@ esp_err_t refuse(httpd_req_t* r, alarm::Refusal refusal) {
     case alarm::Refusal::kLockedOut: return send_error(r, 423, "locked_out");
     case alarm::Refusal::kZonesOpen: return send_error(r, 409, "zones_open");
     case alarm::Refusal::kNotDisarmed: return send_error(r, 409, "not_disarmed");
+    case alarm::Refusal::kPaused: return send_error(r, 409, "paused");
     default: return send_error(r, 409, "refused");
   }
 }
@@ -776,9 +778,11 @@ esp_err_t get_ble_pin(httpd_req_t* r) {
   return send_json(r, 200, std::string("{\"pin\":\"") + pin + "\"}");
 }
 
+// The three requests on users ask for the password again (sensitive_gate): with a session alone, setting a known password or adding an administrator would walk past that same lock.
 esp_err_t post_user(httpd_req_t* r) {
   Who who;
   if (!require(r, who, true, true)) return ESP_OK;
+  if (!sensitive_gate(r, who)) return ESP_OK;
   json::Value in;
   if (!read_json(r, in)) return ESP_OK;
   const std::string role = in.string_or("role", "viewer");
@@ -789,6 +793,7 @@ esp_err_t post_user(httpd_req_t* r) {
 esp_err_t put_user(httpd_req_t* r, const std::string& name) {
   Who who;
   if (!require(r, who, true, true)) return ESP_OK;
+  if (!sensitive_gate(r, who)) return ESP_OK;
   json::Value in;
   if (!read_json(r, in)) return ESP_OK;
   const std::string role = in.string_or("role", ""), password = in.string_or("password", "");
@@ -813,6 +818,7 @@ esp_err_t put_user(httpd_req_t* r, const std::string& name) {
 esp_err_t delete_user(httpd_req_t* r, const std::string& name) {
   Who who;
   if (!require(r, who, true, true)) return ESP_OK;
+  if (!sensitive_gate(r, who)) return ESP_OK;
   const auth::Result result = store::user_remove(name);
   if (result == auth::Result::kOk) { std::lock_guard<std::mutex> guard(g_lock); g_sessions.end_user(name); }
   return answer_user_result(r, result);
