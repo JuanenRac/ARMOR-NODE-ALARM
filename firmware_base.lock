@@ -1,5 +1,5 @@
 {
-  "base": "d1c474582dabbd01",
+  "base": "9575e9ed792cf183",
   "files": {
     "core/admin_sources.hpp": "c83ad96d8c7aabde",
     "core/armor_wire.hpp": "cf6ad568a2415dc4",
@@ -14,7 +14,7 @@
     "core/broker_failover.hpp": "df915800431f9b8c",
     "core/broker_uri.hpp": "127c470ad8702b00",
     "core/central_link.hpp": "68c5d9b52c39fba0",
-    "core/command_sig.hpp": "659c407db372ac38",
+    "core/command_sig.hpp": "5cf5dca2e0d24ee4",
     "core/config_common.hpp": "26c1e123790fd2c3",
     "core/config_snapshot.hpp": "254a13ae1ffdccc7",
     "core/control_gate.hpp": "9e4dab6a84435228",
@@ -40,7 +40,7 @@
     "core/relay_bank.hpp": "2fae4754d6c12b5c",
     "core/relay_remote.hpp": "3dcf3c684a28c381",
     "core/release_assets.hpp": "f8990af9d986acee",
-    "core/secret_seal.hpp": "b6f027e9bc499895",
+    "core/secret_seal.hpp": "d68f7bc886b15bf7",
     "core/semver.hpp": "8afa12a898782187",
     "core/sensitive_lock.hpp": "ae239343ad8f6de4",
     "core/slot_trust.hpp": "4f850cf8eb8c59e1",
@@ -118,7 +118,7 @@
     "tests/test_log_line.cpp": "43f8b0c0e3b10022",
     "tests/test_mqtt_tls.cpp": "49c830e0ee2a3df1",
     "tests/test_release.cpp": "fd6b5c123168adbc",
-    "tests/test_shared.cpp": "660b70c46913cdde",
+    "tests/test_shared.cpp": "f5e10e5cb90edda2",
     "tests/test_shared_more.cpp": "7701cd3690eac77b",
     "tests/test_shared_node.cpp": "e64b049ac149b324",
     "tests/test_store_check.cpp": "ce1bd65dfccd94d3",
