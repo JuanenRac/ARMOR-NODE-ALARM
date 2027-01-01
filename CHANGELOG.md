@@ -26,6 +26,10 @@ All notable changes to this project are documented here.
 
 - `remote.require_sig` (off by default): the relays then take only orders of the broker signed with the node's command key. The server does not sign relay orders yet.
 
+### Changed
+
+- The figures of the READMEs are brought up to date with the code, in the eight languages.
+
 ## [0.6.9] - Siren timing fixes and protected settings
 
 ### Fixed
