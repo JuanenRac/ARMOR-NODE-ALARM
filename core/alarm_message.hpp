@@ -7,6 +7,7 @@
 // `node_id`, a zone id and a command id follow the rules of the whole of A.R.M.O.R.; a field that is not in the contract is refused, and a command that is not the contract's gets no answer at all.
 // Nothing here touches hardware; it is tested on a computer and checked against ARMOR-COMMON's shared contract.
 #pragma once
+#include <algorithm>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -45,7 +46,7 @@ struct ZoneReport {
 constexpr std::size_t kMaxReportedEvents = 10;
 
 // The state message. `now_ms` is the node's own clock (events are told as seconds ago); `timestamp_ms` is what goes in the message (the wall clock, or the time since start).
-inline std::string state_json(const std::string& node_id, std::uint64_t timestamp_ms, std::uint64_t now_ms, const Panel& panel, bool locked_out, bool commands_enabled, const std::vector<ZoneReport>& zones, const SirenLoopReport& siren_loop = SirenLoopReport{}) {
+inline std::string state_json(const std::string& node_id, std::uint64_t timestamp_ms, std::uint64_t now_ms, const Panel& panel, bool locked_out, bool commands_enabled, const std::vector<ZoneReport>& zones, const SirenLoopReport& siren_loop = SirenLoopReport{}, const std::vector<std::string>& unread_zones = {}) {
   json::Writer w;
   w.begin_object().field("kind", "alarm").field("node_id", node_id).key("timestamp_ms").integer(static_cast<long long>(timestamp_ms));
   w.field("phase", phase_text(panel.phase())).field("mode", mode_text(panel.mode())).field("siren", panel.siren()).field("locked_out", locked_out).field("commands_enabled", commands_enabled);
@@ -57,7 +58,10 @@ inline std::string state_json(const std::string& node_id, std::uint64_t timestam
   }
   w.end_array();
   w.key("open_zones").begin_array();
-  for (const std::string& id : panel.open_zones(panel.mode() == Mode::kStay ? Mode::kStay : Mode::kAway)) w.string(id);
+  std::vector<std::string> open = panel.open_zones(panel.mode() == Mode::kStay ? Mode::kStay : Mode::kAway);
+  // a sensor nothing is known of stops an arming too, unless it is already left out
+  for (const std::string& id : unread_zones) if (!panel.bypassed(id) && std::find(open.begin(), open.end(), id) == open.end()) open.push_back(id);
+  for (const std::string& id : open) w.string(id);
   w.end_array();
   w.key("events").begin_array();
   const std::vector<Event>& events = panel.events();

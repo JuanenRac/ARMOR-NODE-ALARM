@@ -30,7 +30,7 @@ namespace armor::alarm {
 
 enum class Mode { kDisarmed, kAway, kStay };
 enum class Phase { kDisarmed, kExitDelay, kArmed, kEntryDelay, kAlarm };
-enum class Refusal { kNone, kNotDisarmed, kZonesOpen, kBadPin, kLockedOut, kNotArmed };
+enum class Refusal { kNone, kNotDisarmed, kZonesOpen, kBadPin, kLockedOut, kNotArmed, kPaused };
 enum class EventKind { kArmed, kExitDelayStarted, kEntryDelayStarted, kAlarm, kSirenTimedOut, kDisarmed, kBadPin, kLockedOut, kZoneBypassed, kSirenSilenced };
 
 struct Timing {
@@ -60,7 +60,7 @@ inline const char* phase_text(Phase p) {
 }
 inline const char* refusal_text(Refusal r) {
   switch (r) { case Refusal::kNone: return "none"; case Refusal::kNotDisarmed: return "not_disarmed"; case Refusal::kZonesOpen: return "zones_open"; case Refusal::kBadPin: return "bad_pin";
-               case Refusal::kLockedOut: return "locked_out"; case Refusal::kNotArmed: return "not_armed"; }
+               case Refusal::kLockedOut: return "locked_out"; case Refusal::kNotArmed: return "not_armed"; case Refusal::kPaused: return "paused"; }
   return "none";
 }
 
@@ -76,6 +76,7 @@ class Panel {
   Phase phase() const { return phase_; }
   Mode mode() const { return mode_; }
   bool siren() const { return siren_on_; }
+  std::uint32_t siren_generation() const { return siren_generation_; }
   // Whether the alarm that is sounding came (also) from an always-on zone (smoke, gas, flood, panic): a Zigbee siren is then told the fire sound, not the burglar one.
   bool siren_fire() const {
     for (const std::string& id : alarmed_) { const Slot* s = find(id); if (s != nullptr && s->zone.kind == ZoneKind::kAlways) return true; }
@@ -343,12 +344,14 @@ class Panel {
       if (fresh) alarmed_.push_back(zone);
       alarm_since_ms_ = now_ms;
       siren_on_ = siren_on_ || sounds;
+      if (siren_on_) ++siren_generation_;
       note(now_ms, EventKind::kAlarm, zone);
       return;
     }
     phase_ = Phase::kAlarm;
     alarm_since_ms_ = now_ms;
     siren_on_ = sounds;
+    if (siren_on_) ++siren_generation_;
     resounds_ = 0;
     alarmed_.clear();
     if (!zone.empty()) alarmed_.push_back(zone);
@@ -391,6 +394,7 @@ class Panel {
   ArmProfile profile_;
   static constexpr std::uint32_t kMaxResounds = 3;
   std::uint32_t resounds_ = 0;
+  std::uint32_t siren_generation_ = 0;
   std::vector<std::string> alarmed_;   // the zones that have sounded in this alarm
 };
 

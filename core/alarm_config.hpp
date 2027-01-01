@@ -7,6 +7,8 @@
 // The PIN is a secret like a password: a document sent without one keeps the stored one, and "pin_set" tells the panel that there is one.
 #pragma once
 #include <algorithm>
+#include <memory>
+#include <new>
 #include <array>
 #include <string>
 #include <string_view>
@@ -388,6 +390,7 @@ inline Problems validate(const Settings& s) {
   if (!s.server.zone_feed_key.empty() && !zone_feed_key_is_valid(s.server.zone_feed_key)) bad(problems, "server.zone_feed_key", "invalid");
   if (!s.server.command_key.empty() && !zone_feed_key_is_valid(s.server.command_key)) bad(problems, "server.command_key", "invalid");
   if (s.server.policy_signature == Choice::kOn && s.server.command_key.empty()) bad(problems, "server.command_key", "required");   // a policy nobody can check would never be taken
+  if (s.remote.require_sig && s.server.command_key.empty()) bad(problems, "server.command_key", "required");   // signed orders nobody can check would all be refused
   if (s.server.zone_signature == Choice::kOn && s.server.zone_feed_key.empty()) bad(problems, "server.zone_feed_key", "required");   // a signature nobody can check would shut the feed for good
   // the radio the node may take over is the one on its board or a coordinator on the network
   const bool has_radio = s.zigbee.enabled || !s.zigbee.network_host.empty();
@@ -404,6 +407,24 @@ inline Problems validate(const Settings& s) {
 }
 
 // ---- writing -------------------------------------------------------------------------------------------------------------------
+
+inline std::string to_json(const Settings& s, bool secrets, bool order_key);
+
+// Whether saving `after` over `before` would change what keeps the house: the zones, the panel (PIN, delays, siren), the buttons, the relays, the siren's wiring, the radio and what the
+// server may do. While the alarm is armed or ringing such a save is refused: a session alone could otherwise change the PIN and disarm with the new one, or take the siren away.
+inline bool touches_the_alarm(const Settings& before, const Settings& after) {
+  const std::unique_ptr<Settings> probe(new (std::nothrow) Settings(after));
+  if (!probe) return true;
+  probe->zones = before.zones;
+  probe->panel = before.panel;
+  probe->buttons = before.buttons;
+  probe->relays = before.relays;
+  probe->siren_loop = before.siren_loop;
+  probe->zigbee = before.zigbee;
+  probe->zigbee_local = before.zigbee_local;
+  probe->server = before.server;
+  return to_json(*probe, true, true) != to_json(after, true, true);
+}
 
 // `secrets`: true writes the passwords and the PIN (for flash storage); false replaces them with "password_set" and "pin_set" flags (for the panel).
 inline std::string to_json(const Settings& s, bool secrets, bool order_key = true) {

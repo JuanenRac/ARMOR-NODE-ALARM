@@ -30,6 +30,9 @@ A wired loop gives four states on one pin: below `short_below` the loop is short
 - Arming needs no PIN; disarming and silencing do. After a few wrong PINs everything is refused for a while, even the right PIN.
 - Arming is refused while a zone that matters in that mode is open or tampered with, unless forced; the open zones are then left out until the disarm. A sounding always-zone is never left out.
 - During the exit delay only an always-zone or a tamper alarms.
+- Arming is refused while the node is paused or in standby. While the alarm is armed or ringing, a save that changes the zones, the PIN, the panel, the relays, the siren, the radio or the server options is refused. Adding, changing or removing a user asks for HTTPS and the password again.
+- A command to a Zigbee siren asks for an acknowledgement and is sent again when none comes.
+- With `remote.require_sig` (off by default) the relays take only orders of the broker signed with the node's command key; after one relay of an interlocked pair opens, the other waits `interlock_dead_ms` (500 ms by default) before it may close. Neither replaces a mechanical or electrical interlock.
 - The alarm latches until a correct disarm; the siren stops by itself after a time, or at once when a correct PIN silences it (the system stays armed and the alarm stays recorded).
 - A zone alarms when it **changes** to triggered, not while it stays so.
 

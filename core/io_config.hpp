@@ -52,6 +52,7 @@ struct Remote {
   int link_timeout_s = 0;
   bool http = false;       // whether a central may read the node and move its relays through the node's own HTTP API (core/central_link.hpp), with `token`, no broker needed
   std::string token;       // the bearer token of that API (a secret: the panel only learns that one is set)
+  bool require_sig = false;   // a command of the broker is taken only when it is signed with the node's command key (core/relay_remote.hpp); with no valid key none is. Off by default
 };
 
 // The speeds the Zigbee radio's firmware may use (a Z-Stack coordinator: 115200; the maker's own firmware: 230400).
@@ -64,6 +65,7 @@ struct IoSettings {
   ZigbeeSetting zigbee;
   std::array<RelaySetting, board::kRelayCount> relays;
   Remote remote;
+  int interlock_dead_ms = 500;   // after one relay of an interlocked pair opens, how long before the other may close (0: at once). It does not replace a mechanical or electrical interlock
 };
 
 // The pins a node that was never configured looks at first: the board's own.
@@ -111,7 +113,9 @@ inline void io_read(const json::Value& document, IoSettings& io, Problems& probl
     read_int(*remote, "link_timeout_s", s.remote.link_timeout_s, 0, 86400, "remote.link_timeout_s", problems);
     read_bool(*remote, "http", s.remote.http, "remote.http", problems);
     read_secret(*remote, "token", s.remote.token, "remote.token", problems);
+    read_bool(*remote, "require_sig", s.remote.require_sig, "remote.require_sig", problems);
   }
+  read_int(document, "interlock_dead_ms", s.interlock_dead_ms, 0, 60000, "interlock_dead_ms", problems);
 }
 
 // `claim(gpio, who, path)` takes a pin for a use or says why it cannot (reserved by the board, or already taken); `broker_enabled` is whether the node has a broker to talk to.
@@ -186,7 +190,9 @@ inline void io_write(json::Writer& w, const IoSettings& io, bool secrets = false
   w.end_array();
   w.key("remote").begin_object().field("relays", s.remote.relays).field("link_timeout_s", s.remote.link_timeout_s).field("http", s.remote.http);
   if (secrets) w.field("token", s.remote.token); else w.field("token_set", !s.remote.token.empty());
+  w.field("require_sig", s.remote.require_sig);
   w.end_object();
+  w.field("interlock_dead_ms", s.interlock_dead_ms);
 }
 
 }  // namespace armor::config

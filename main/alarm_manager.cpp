@@ -133,6 +133,8 @@ class ZigbeeHost : public zigbee_bridge::LocalHost {
 };
 std::unique_ptr<ZigbeeHost> g_host;
 bool g_zigbee_siren_told = false;
+bool g_zigbee_fire_told = false;
+std::uint32_t g_zigbee_generation_told = 0;
 
 std::uint64_t now_ms() { return static_cast<std::uint64_t>(esp_timer_get_time()) / 1000ULL; }
 std::uint64_t stamp_ms() { return mqtt_link::clock_is_set() ? mqtt_link::wall_clock_ms() : now_ms(); }
@@ -323,7 +325,17 @@ void alarm_task(void*) {
     if (g_host) {
       for (const zigbee::ZoneUpdate& update : g_host->updates()) g_sup->runner().feed_zigbee(update.zone_id, update.state, update.battery_low, now);
       if (!g_host->ready()) g_zigbee_siren_told = false;                    // a radio that is not ours cannot be told anything; it is told again when it is
-      else if (g_siren_on != g_zigbee_siren_told) { g_host->siren(g_siren_on, g_siren_on ? g_sup->runner().siren_seconds_left(now) : 0, g_sup->runner().siren_fire()); g_zigbee_siren_told = g_siren_on; }   // the time that is left and the kind of alarm, not the full time as a burglar
+      else {
+        // told on every change: on or off, a burglary that became a fire, and an alarm that started the siren's time again
+        const bool fire = g_sup->runner().siren_fire();
+        const std::uint32_t generation = g_sup->runner().siren_generation();
+        if (g_siren_on != g_zigbee_siren_told || (g_siren_on && (fire != g_zigbee_fire_told || generation != g_zigbee_generation_told))) {
+          g_host->siren(g_siren_on, g_siren_on ? g_sup->runner().siren_seconds_left(now) : 0, fire);   // the time that is left and the kind of alarm, not the full time as a burglar
+          g_zigbee_siren_told = g_siren_on;
+          g_zigbee_fire_told = fire;
+          g_zigbee_generation_told = generation;
+        }
+      }
     }
     g_sup->runner().radio_held(g_host && g_host->ready(), now);
     g_sup->runner().tick(now);
@@ -414,6 +426,7 @@ std::array<alarm::ZoneView, config::kZoneCount> zones() {
 alarm::Refusal arm(alarm::Mode mode, bool force) {
   std::lock_guard<std::mutex> guard(g_lock);
   if (!g_sup) return alarm::Refusal::kNotArmed;
+  g_sup->runner().set_working(node_control::working());
   const alarm::Refusal result = g_sup->runner().arm(mode, force, now_ms());
   ESP_LOGW(kTag, "armed %s from the panel: %s", alarm::mode_text(mode), alarm::refusal_text(result));
   drive_siren_locked();
