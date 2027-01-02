@@ -84,7 +84,7 @@ An arm may carry a `profile` (the `arm_profile` message of ARMOR-COMMON), chosen
 A profile changes, for that arming only:
 
 * **which zones guard:** `armed` per zone. By default a zone guards by its kind and the base (`base: stay` leaves the interior zones out, `away` guards all); a profile may switch an interior zone on or any other zone off. A zone that is left out and merely triggered no longer stops the arming.
-* **when a zone alarms:** `delay: instant` alarms at once, `delay: entry` starts the entry delay first, whatever the zone's kind says.
+* **when a zone alarms:** `delay: instant` alarms at once, `delay: entry` starts the entry delay first, whatever the zone's kind says. An interior zone with no `delay` of its own alarms at once, except while an entry delay is already running: then it follows it; `delay: instant` makes it alarm at once even then.
 * **the delays:** `exit_delay_s` and `entry_delay_s` replace the node's own for that arming (0 is allowed).
 * **the siren:** `siren: false` makes an intrusion a silent alarm: the alarm latches, is recorded and reported, and nothing sounds. Smoke, panic (always zones) and a tamper still sound, and a siren that is already sounding is never switched off by a silent zone.
 

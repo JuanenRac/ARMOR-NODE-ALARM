@@ -5,7 +5,7 @@
 // window contact, a motion sensor, a smoke detector, a panic button). The kind of a zone says WHEN it matters:
 //   instant   a door, a window, a glass-break sensor on the perimeter: alarms at once while the system is armed;
 //   entry     the door you come in through: while armed, it starts the entry delay instead of alarming at once;
-//   interior  motion inside the house: alarms only in "away" (armed with nobody home), is ignored in "stay";
+//   interior  motion inside the house: alarms only in "away" (armed with nobody home), is ignored in "stay"; while an entry delay is running it waits for it;
 //   always    smoke, gas, flood, panic: alarms whether armed or not (a "24 hour" zone).
 // Nothing here touches hardware or the network, so all of it is tested on a computer. This is not a certified alarm system.
 #pragma once

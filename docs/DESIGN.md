@@ -16,7 +16,7 @@ The rules are tested on a computer (`tests/test_alarm.cpp`) and so are the setti
 |---|---|---|
 | instant | a door, a window, a glass-break sensor | alarms at once |
 | entry | the door you come in through | starts the entry delay |
-| interior | motion inside the house | alarms in *away*, ignored in *stay* |
+| interior | motion inside the house | alarms in *away*, ignored in *stay*; during a running entry delay it waits for it |
 | always | smoke, gas, flood, panic | alarms whether armed or not |
 
 A **tamper** (a cut or shorted loop, a sensor's own tamper switch) alarms in every state, on every kind of zone.
