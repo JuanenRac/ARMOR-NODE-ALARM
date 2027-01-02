@@ -1,5 +1,5 @@
 {
-  "base": "78a3febb37a773f9",
+  "base": "84fc7edafaa8dadf",
   "files": {
     "core/admin_sources.hpp": "c83ad96d8c7aabde",
     "core/armor_wire.hpp": "cf6ad568a2415dc4",
@@ -104,7 +104,7 @@
     "sdkconfig.defaults": "af02bdf63169df26",
     "tests/check_ble_session.py": "108fee4b9e08eee2",
     "tests/check_login_panel.mjs": "d27a6da7a05c6c73",
-    "tests/check_mosquitto.py": "f11d718733c61d3c",
+    "tests/check_mosquitto.py": "2a076efb2d6b05c4",
     "tests/check_routes.py": "a94625c55c182025",
     "tests/check_save_paths.py": "6b06751a47adb77f",
     "tests/check_task_safety.py": "ecc8d1a06dd6c5a4",
