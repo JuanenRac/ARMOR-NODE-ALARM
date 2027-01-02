@@ -8,6 +8,8 @@
 //     `lockout_s` seconds, even the right PIN.
 //   - Arming is refused while a zone that matters in that mode is open or tampered with, unless `force` is given: the open zones are then left out until the system is disarmed (an
 //     always-zone, smoke or panic, that is sounding can never be left out).
+//   - While an entry delay is running, the zones inside the house (interior) follow it: the person walking to the keypad sets off no alarm before the delay ends. An interior zone that moves
+//     with no entry delay running alarms at once, as does one that a profile asks to alarm at once.
 //   - During the exit delay only an always-zone or a tamper raises the alarm: the person leaving is not an intruder.
 //   - The alarm LATCHES: only a correct disarm ends it. A correct PIN can also silence the siren at once with the system still armed (the alarm stays latched and recorded). The siren stops by itself after `siren_max_s` (the alarm stays latched, the neighbours do not have to put up with it); a zone that
 //     has not sounded in this alarm yet sounds it again, at most three times.
@@ -369,7 +371,7 @@ class Panel {
         if (mode_ != Mode::kDisarmed && r.armed) raise(now_ms, s.zone.id, false);
         return;
       case Phase::kEntryDelay:
-        if (r.armed && !r.delayed) raise(now_ms, s.zone.id, false);
+        if (r.armed && !r.delayed && !r.follows) raise(now_ms, s.zone.id, false);   // a zone inside waits: if nobody disarms, the delay ends in the alarm
         return;
       case Phase::kArmed:
         if (!r.armed) return;

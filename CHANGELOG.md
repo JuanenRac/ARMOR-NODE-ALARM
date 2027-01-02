@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- A motion detector inside the house no longer sounds the alarm while the entry delay is running: interior zones follow it, and alarm when it ends if nobody disarms. A profile that asks a zone to alarm at once is still obeyed. Tested on a computer only, never on a real installation.
 - The diagnostic package no longer rewrites the names of its fields when a password or user name is an ordinary word, and says how many settings did not fit (`omitted_entries`).
 - The build checks no longer pass without looking: tasks named at start-up, large buffers named by a constant or written as `std::array`, the release file, the build folder of a local image and a broker check with no message.
 - A retained order found on the broker is ignored instead of being carried out again at every connection.

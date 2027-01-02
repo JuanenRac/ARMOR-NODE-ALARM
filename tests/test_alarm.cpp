@@ -125,6 +125,33 @@ static void test_entry_delay() {
   CHECK(r.phase() == Phase::kAlarm);
 }
 
+static void test_interior_follows_the_entry_delay() {
+  Panel p(quick(), house(), "1234");
+  p.arm(Mode::kAway, false, 0); p.tick(11000);
+  p.set_zone("front-door", ZoneState::kTriggered, 20000);
+  p.set_zone("hall-motion", ZoneState::kTriggered, 22000);
+  CHECK(p.phase() == Phase::kEntryDelay && !p.siren());   // the way to the keypad is not an intrusion yet
+  CHECK(p.disarm("1234", 23000) == Refusal::kNone && p.phase() == Phase::kDisarmed);
+
+  Panel late(quick(), house(), "1234");
+  late.arm(Mode::kAway, false, 0); late.tick(11000);
+  late.set_zone("front-door", ZoneState::kTriggered, 20000);
+  late.set_zone("hall-motion", ZoneState::kTriggered, 22000);
+  late.tick(30000);
+  CHECK(late.phase() == Phase::kAlarm && late.siren());   // nobody disarmed in time
+
+  Panel direct(quick(), house(), "1234");
+  direct.arm(Mode::kAway, false, 0); direct.tick(11000);
+  direct.set_zone("hall-motion", ZoneState::kTriggered, 20000);
+  CHECK(direct.phase() == Phase::kAlarm);                 // no entry delay running: at once
+
+  Panel window(quick(), house(), "1234");
+  window.arm(Mode::kAway, false, 0); window.tick(11000);
+  window.set_zone("front-door", ZoneState::kTriggered, 20000);
+  window.set_zone("window", ZoneState::kTriggered, 21000);
+  CHECK(window.phase() == Phase::kAlarm);                 // the perimeter does not wait
+}
+
 static void test_exit_delay() {
   Panel p(quick(), house(), "1234");
   p.arm(Mode::kAway, false, 0);
@@ -602,6 +629,7 @@ int main() {
   test_arm_and_disarm();
   test_instant_zone();
   test_entry_delay();
+  test_interior_follows_the_entry_delay();
   test_exit_delay();
   test_modes();
   test_always_zones_and_tamper();

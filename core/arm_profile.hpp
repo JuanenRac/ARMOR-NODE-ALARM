@@ -59,6 +59,7 @@ inline bool valid_profile_id(const std::string& id) {
 struct Resolved {
   bool armed = true;
   bool delayed = false;
+  bool follows = false;   // a zone inside the house: it says nothing of its own while an entry delay is already running
 };
 
 inline Resolved resolve(ZoneKind kind, bool stay_mode, const ArmProfile* profile, const std::string& zone_id) {
@@ -66,12 +67,13 @@ inline Resolved resolve(ZoneKind kind, bool stay_mode, const ArmProfile* profile
   if (kind == ZoneKind::kAlways) return r;
   r.armed = kind == ZoneKind::kInterior ? !stay_mode : true;
   r.delayed = kind == ZoneKind::kEntry;
+  r.follows = kind == ZoneKind::kInterior;
   if (profile == nullptr) return r;
   for (const ZoneOverride& item : profile->zones) {
     if (item.id != zone_id) continue;
     if (item.armed == ArmedOverride::kYes) r.armed = true;
     else if (item.armed == ArmedOverride::kNo) r.armed = false;
-    if (item.delay == DelayOverride::kInstant) r.delayed = false;
+    if (item.delay == DelayOverride::kInstant) { r.delayed = false; r.follows = false; }   // asked to alarm at once: it does not wait for an entry delay either
     else if (item.delay == DelayOverride::kEntry) r.delayed = true;
     break;
   }

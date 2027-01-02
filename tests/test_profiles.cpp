@@ -82,6 +82,7 @@ static void test_parse() {
 // ---- which zones guard ----------------------------------------------------------------------------------------------------------------
 
 static void test_resolve() {
+  CHECK(resolve(ZoneKind::kInterior, false, nullptr, "z").follows && !resolve(ZoneKind::kInstant, false, nullptr, "z").follows);
   // with no profile it is exactly what the kinds always meant
   for (const bool stay : {false, true}) {
     CHECK(resolve(ZoneKind::kInstant, stay, nullptr, "z").armed && !resolve(ZoneKind::kInstant, stay, nullptr, "z").delayed);
